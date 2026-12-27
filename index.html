@@ -536,6 +536,11 @@ h2{font-size:36px;line-height:1}
 #home .logo{display:block;color:#1d1712}
 #air{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
 #end .say{font-size:min(22px,5.6vw)}
+/* after the breathing: just the logo */
+#air.done{justify-content:center}
+#air.done>:not(#home){display:none}
+#air.done #home{width:min(86%,340px)}
+#closed{z-index:70;background:#1d1712}
 </style>
 </head>
 <body>
@@ -666,11 +671,12 @@ h2{font-size:36px;line-height:1}
 <div class="over" id="view"><img id="big" alt="your picture"><p id="vmsg"></p><button class="btn" id="dl" hidden>Save to phone</button><button class="btn w sm" id="bin">Bin it</button><button class="btn a sm" id="vx">Close</button></div>
 
 <div class="end" id="end">
-  <h1>Time's up.</h1>
+  <h1>Awesome!</h1>
   <p class="say">Okay, it is time to go and do your life.<br>Next session will be available<br>in 3 hours.</p>
   <button class="btn" id="breathe">Let's take a good breath</button>
   <button class="btn w sm" id="bye">Bye for now</button>
 </div>
+<div class="end" id="closed"><p class="hand">See you in 3 hours.<br>You can close this now.</p></div>
 <div class="end" id="air">
   <h1 id="phase">Breathe in</h1>
   <p id="count">5</p>
@@ -743,17 +749,19 @@ $('#again').onclick=fact;document.addEventListener('click',e=>{if(e.target.close
 let airTimer=null;
 function stopAir(){clearInterval(airTimer);airTimer=null;$('#air').classList.remove('on');$('#zen').getAnimations().forEach(a=>a.cancel())}
 function breathe(){
-  stopAir();$('#air').classList.add('on');$('#home').hidden=true;$('#round').hidden=false;
+  stopAir();$('#air').classList.add('on');$('#home').hidden=true;$('#air').classList.remove('done');
   let round=1,out=false,left=0;const zen=$('#zen');
   const start=()=>{left=out?10:5;$('#phase').textContent=out?'Breathe out':'Breathe in';$('#count').textContent=left;$('#round').textContent=round+' of 3';
     zen.animate([{scale:out?1.18:.86},{scale:out?.86:1.18}],{duration:left*1000,easing:'ease-in-out',fill:'forwards'});
     out?tone(392,262,1.2,.12):tone(262,392,1.2,.12)};
   start();
   airTimer=setInterval(()=>{if(--left>0){$('#count').textContent=left;return}
-    if(out){if(round===3){clearInterval(airTimer);airTimer=null;$('#phase').textContent='Nice.';$('#count').textContent='';$('#round').textContent='Now go do your life.';$('#home').hidden=false;$('#home').animate([{scale:.5,opacity:0},{scale:1,opacity:1}],{duration:500,easing:'cubic-bezier(.2,1.6,.4,1)'});sfx.chime();buzz(14);return}round++}
+    if(out){if(round===3){clearInterval(airTimer);airTimer=null;$('#phase').textContent='Nice.';$('#count').textContent='';$('#round').textContent='Now go do your life.';$('#home').hidden=false;$('#air').classList.add('done');$('#home').animate([{scale:.5,opacity:0},{scale:1,opacity:1}],{duration:500,easing:'cubic-bezier(.2,1.6,.4,1)'});sfx.chime();buzz(14);return}round++}
     out=!out;start()},1000);
 }
-$('#breathe').onclick=breathe;$('#home').onclick=()=>{stopAir();$('#end').classList.remove('on');go('intro')};
+$('#breathe').onclick=breathe;$('#home').onclick=()=>{music?.pause();stopAir();window.close();
+  // a tab the person opened themselves cannot be closed by the page: leave a quiet last screen instead
+  setTimeout(()=>$('#closed').classList.add('on'),150)};
 addEventListener('resize',fitCroc);document.fonts?.ready.then(fitCroc);
 $('#menubtn').onclick=()=>toggleMenu();$('#scrim').onclick=()=>toggleMenu(false);
 addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
