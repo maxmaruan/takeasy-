@@ -376,6 +376,9 @@ h2{font-size:36px;line-height:1}
 .mix.made i{background:var(--mine)}
 .mix.on{border-style:solid;background:var(--ink);color:var(--bg)}
 #inks .mix input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+/* five games in the picker */
+#games .chips{gap:4px}
+#games .chips button{font-size:15px;padding:5px 7px}
 </style>
 </head>
 <body>
@@ -820,10 +823,10 @@ function frame(){
   gx.globalAlpha=1;pops=pops.filter(p=>p.l>0);for(const p of pops){p.l-=.022;p.y-=.45;gx.globalAlpha=Math.min(1,p.l*2);word(p.text,p.x,p.y,20+8*Math.min(1,(1-p.l)*6),p.c,p.r)}
   gx.globalAlpha=1;gx.restore();
   box(3,3,194,314,null,2.6,900);
-  if(over){star(100,160,94,YEL,800,12);word(endMsg,100,152,24,'#fff',-.06);gx.font="900 12px 'Londrina Solid',cursive";gx.fillStyle=INK;gx.textAlign='center';gx.fillText('tap any button',100,182)}
+  if(over){star(100,160,94,YEL,800,12);word(endMsg,100,152,24,'#fff',-.06);gx.font="900 12px 'Londrina Solid',cursive";gx.fillStyle=INK;gx.textAlign='center';gx.fillText(game==='Boom box'?'tap to try again':'tap any button',100,182)}
 }
 function end(msg){clearInterval(timer);timer=null;over=true;endMsg=msg;shake=14;key=()=>play(game)}
-function stopGame(){clearInterval(timer);timer=null;cancelAnimationFrame(raf);raf=0;key=()=>{};gc.onpointermove=gc.onpointerup=gc.onpointerdown=null}
+function stopGame(){$('#games .dpad').style.visibility='';gc.onpointercancel=null;clearInterval(timer);timer=null;cancelAnimationFrame(raf);raf=0;key=()=>{};gc.onpointermove=gc.onpointerup=gc.onpointerdown=null}
 function pads(labels){$$('.dpad button').forEach((b,i)=>{b.textContent=labels[i];b.disabled=!labels[i]})}
 function snake(){
   pads(['←','→','↑','↓']);let s=[[4,8],[3,8]],d=[1,0],nd=d,f=[7,8],from=null,prev=s.map(p=>p.slice()),stamp=performance.now(),chomp=0;
@@ -903,7 +906,46 @@ function bricks(){
     const i=wall.findIndex(b=>x>b.x-5&&x<b.x+33&&y>b.y-5&&y<b.y+18);if(i>=0){const b=wall[i];wall.splice(i,1);dy=-dy;burst(b.x+14,b.y+6,[b.c,b.c,YEL],16,3.8);shake=6;if(Math.random()<.35)pop(['pow!','crack!','bam!'][Math.random()*3|0],b.x+14,b.y+20);if(!wall.length){build();pop('AGAIN!',100,170,GRN)}}
     if(y>320){burst(x,314,[YEL,RED],26,5);end('It got away.')}},20);
 }
-const games={'Snake':snake,'Blocks':blocks,'Egg catch':eggs,'Bricks':bricks};
+/* boom box: drag shapes onto a 9x9 board; full rows, columns and 3x3 squares blow up */
+function boombox(){
+  pads(['','','','']);$('#games .dpad').style.visibility='hidden';
+  const C=21,GX=5.5,GY=30,cols=[YEL,RED,BLU,GRN,PNK];
+  const SHAPES=['X','XX','X|X','XXX','X|X|X','XXXX','X|X|X|X','XXXXX','XX|XX','XX|X.','XX|.X','X.|XX','.X|XX','XXX|.X.','.X.|XXX','XX.|.XX','.XX|XX.','X..|X..|XXX','XXX|X..|X..','XXX|..X','X..|XXX','.X.|XXX|.X.','XXX|XXX|XXX'].map(t=>t.split('|').map(r=>[...r].map(c=>c==='X')));
+  let grid=Array.from({length:9},()=>Array(9).fill(0)),tray=[],drag=null,score=0;
+  const deal=()=>{tray=[0,1,2].map(()=>({m:SHAPES[Math.random()*(Math.random()<.93?SHAPES.length-1:SHAPES.length)|0],c:cols[Math.random()*cols.length|0]}))};
+  const fits=(m,x,y)=>m.every((r,j)=>r.every((v,i)=>!v||(x+i>=0&&x+i<9&&y+j>=0&&y+j<9&&!grid[y+j][x+i])));
+  const anyFits=p=>grid.some((r,y)=>r.some((_,x)=>fits(p.m,x,y)));
+  const tile=(X,Y,size,c,seed)=>box(X+.8,Y+.8,size-1.6,size-1.6,c,size>16?2:1.5,seed);
+  const draw=(p,X,Y,size)=>p.m.forEach((r,j)=>r.forEach((v,i)=>v&&tile(X+i*size,Y+j*size,size,p.c,i*7+j*13)));
+  // where the dragged shape would land
+  const target=()=>{const{p,x,y}=drag,w=p.m[0].length*C,h=p.m.length*C,X=x-w/2,Y=y-h-24;return{X,Y,gx:Math.round((X-GX)/C),gy:Math.round((Y-GY)/C)}};
+  const groups=()=>{const out=[];for(let i=0;i<9;i++){out.push(Array.from({length:9},(_,k)=>[k,i]),Array.from({length:9},(_,k)=>[i,k]),Array.from({length:9},(_,k)=>[(i%3)*3+k%3,(i/3|0)*3+(k/3|0)]))}return out.filter(g=>g.every(([x,y])=>grid[y][x]))};
+  function place(p,x,y,slot){
+    p.m.forEach((r,j)=>r.forEach((v,i)=>{if(v){grid[y+j][x+i]=p.c;score++;burst(GX+(x+i)*C+C/2,GY+(y+j)*C+C,['#d8c89c'],2,1.3)}}));shake=3;navigator.vibrate?.(15);tray[slot]=null;
+    const full=groups();
+    if(full.length){const gone=new Map();full.forEach(g=>g.forEach(([gx,gy])=>gone.set(gx+gy*9,grid[gy][gx])));
+      gone.forEach((c,k)=>{const gx=k%9,gy=k/9|0;burst(GX+gx*C+C/2,GY+gy*C+C/2,[c,c,YEL],6,4.6);grid[gy][gx]=0});
+      score+=18*full.length*full.length;shake=8+full.length*6;navigator.vibrate?.(60);
+      pop(['boom!','KA-BOOM!','MEGA BOOM!','UNHINGED!'][Math.min(3,full.length-1)],100,GY+y*C+10,full.length>1?PNK:YEL)}
+    if(tray.every(t=>!t))deal();
+    if(!tray.some(t=>t&&anyFits(t))){end('No room left.');key=()=>{};setTimeout(()=>{if(game==='Boom box'&&over)gc.onpointerdown=()=>play(game)},500)}
+  }
+  const at=e=>{const r=gc.getBoundingClientRect(),k=Math.min(r.width/200,r.height/320);return[(e.clientX-r.left-(r.width-200*k)/2)/k,(e.clientY-r.top-(r.height-320*k)/2)/k]};
+  gc.onpointerdown=e=>{if(over)return;const[x,y]=at(e);if(y<GY+9*C)return;const slot=Math.max(0,Math.min(2,x/66.7|0));if(!tray[slot])return;gc.setPointerCapture(e.pointerId);drag={slot,p:tray[slot],x,y}};
+  gc.onpointermove=e=>{if(drag)[drag.x,drag.y]=at(e)};
+  gc.onpointerup=()=>{if(!drag)return;const{gx,gy}=target(),d=drag;drag=null;if(fits(d.p.m,gx,gy))place(d.p,gx,gy,d.slot)};
+  gc.onpointercancel=()=>drag=null;
+  scene=()=>{
+    word(String(score),100,17,22,YEL);
+    for(let y=0;y<9;y++)for(let x=0;x<9;x++){gx.fillStyle=((x/3|0)+(y/3|0))%2?'#efe2c2':'#fbf5e6';gx.fillRect(GX+x*C,GY+y*C,C,C);gx.strokeStyle='#1d171233';gx.lineWidth=.7;gx.strokeRect(GX+x*C,GY+y*C,C,C)}
+    for(let i=0;i<=9;i+=3){blob([[GX+i*C,GY],[GX+i*C,GY+4.5*C],[GX+i*C,GY+9*C]],null,1.8,i+200,false);blob([[GX,GY+i*C],[GX+4.5*C,GY+i*C],[GX+9*C,GY+i*C]],null,1.8,i+300,false)}
+    grid.forEach((r,y)=>r.forEach((c,x)=>c&&tile(GX+x*C,GY+y*C,C,c,x*17+y*31)));
+    tray.forEach((p,i)=>{if(!p||(drag&&drag.slot===i))return;const size=Math.min(13,60/p.m[0].length,62/p.m.length);gx.globalAlpha=anyFits(p)?1:.3;draw(p,33.5+i*66.5-p.m[0].length*size/2,268-p.m.length*size/2,size);gx.globalAlpha=1});
+    if(drag){const t=target();if(fits(drag.p.m,t.gx,t.gy)){gx.globalAlpha=.35;draw(drag.p,GX+t.gx*C,GY+t.gy*C,C);gx.globalAlpha=1}draw(drag.p,t.X,t.Y,C)}
+  };
+  deal();
+}
+const games={'Boom box':boombox,'Snake':snake,'Blocks':blocks,'Egg catch':eggs,'Bricks':bricks};
 function play(n){stopGame();game=n;over=false;bits=[];pops=[];shake=0;if(!raf)frame();$$('#picker button').forEach(b=>b.classList.toggle('on',b.textContent===n));games[n]()}
 for(const n in games){const b=document.createElement('button');b.textContent=n;b.onclick=()=>play(n);$('#picker').append(b)}
 $$('[data-k]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();key(+b.dataset.k)});
