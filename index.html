@@ -534,12 +534,13 @@ function fitCroc(){
     lead.style.fontSize=f+'px';const o=flow.getBoundingClientRect(),ch=cw*ratio,x0=W-cw;
     const lines=[...lead.children].map(e=>{const r=e.getBoundingClientRect();return[r.right-o.left,r.top-o.top,r.bottom-o.top]});
     if(lines.at(-1)[2]>H)return null;
-    for(let t=0;t<=H-ch+.5;t+=4){
+    const want=Math.max(0,H-ch)*.65,spots=[];for(let t=0;t<=H-ch+.5;t+=4)spots.push(t);spots.sort((p,q)=>Math.abs(p-want)-Math.abs(q-want));
+    for(const t of spots){
       if(lines.every(([right,a,b])=>{let m=1;for(let r=Math.max(0,Math.floor((a-t-6)/ch*rows));r<=Math.min(rows-1,Math.floor((b-t+6)/ch*rows));r++)m=Math.min(m,left[r]);return m===1||x0+m*cw-10>=right}))return{t,ch,cw,f};
     }
     return null};
   const max=Math.min(W,H/ratio);let best=null;
-  for(let f=38;f>=20;f-=2)for(let cw=max;cw>max*.6;cw-=6){const r=fit(cw,f);if(r){if(!best||r.cw+f*7>best.cw+best.f*7)best=r;break}}
+  for(let f=28;f>=20;f-=2)for(let cw=max;cw>max*.6;cw-=6){const r=fit(cw,f);if(r){if(!best||r.cw+f*7>best.cw+best.f*7)best=r;break}}
   if(!best){const cw=max*.6;best={t:H-cw*ratio,ch:cw*ratio,cw,f:20}}
   lead.style.fontSize=best.f+'px';flow.style.setProperty('--cw',best.cw+'px');flow.style.setProperty('--ch',best.ch+'px');flow.style.setProperty('--ct',best.t+'px');
 }
