@@ -383,6 +383,15 @@ h2{font-size:36px;line-height:1}
 #play .tile b.long{font-size:min(27px,6.6vw);line-height:1.02;white-space:nowrap}
 #play .tile.wide b{font-size:min(36px,9vw);line-height:1}
 @media (max-height:640px){#play .tile.wide b{font-size:26px}}
+/* notes written by hand on real-looking paper, some taped */
+#pile .card .paper{font:400 18px/1.7 'Rock Salt',cursive;color:#1f2547;padding:30px 30px 30px 52px;min-height:96px;display:flex;align-items:center;justify-content:center}
+#pile .card{position:relative}
+#pile .card.sticky:before,#pile .card.kraft:before{content:"";position:absolute;z-index:1;top:-7px;left:50%;width:96px;height:26px;translate:-50% 0;rotate:-4deg;background:#e8dfc4b0;box-shadow:0 1px 2px #0003}
+#pile .card.kraft:before{left:18%;rotate:-18deg}
+#pile .card.lit:before{display:none}
+#pile{gap:12px!important}
+/* score above the board */
+#score{flex:none;text-align:center;font:900 44px/1 'Londrina Solid',cursive;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -466,6 +475,7 @@ h2{font-size:36px;line-height:1}
 
 <section class="s" id="games">
   <header class="gtop"><button class="back" data-go="play" aria-label="Back">←</button><div class="chips" id="picker"></div></header>
+  <div id="score" aria-live="polite">0</div>
   <div class="screen"><canvas id="game" width="200" height="320"></canvas></div>
   <div class="dpad"><button data-k="0"></button><button data-k="1"></button><button data-k="2"></button><button data-k="3"></button></div>
 </section>
@@ -648,7 +658,32 @@ function tear(){const side=()=>({top:Array.from({length:N+1},()=>rnd(0,11)),bot:
 function shape(t,edge){const X=i=>t.l+(t.r-t.l)*i/N+(i%N?0:rnd(-.3,.3));
   const top=t.top.map((v,i)=>[X(i),edge?Math.min(v,edge[i]):v]),bot=t.bot.map((v,i)=>[X(i),edge?Math.max(t.top[i]*(edge[i]>t.top[i]),Math.min(v,edge[i])):v]).reverse();
   return `polygon(${[...top,...bot].map(([x,y])=>`${x.toFixed(1)}% ${y.toFixed(1)}%`).join(',')})`}
-function todo(t){const b=document.createElement('button'),p=document.createElement('span');b.className='card';p.className='paper';p.textContent=t;b.tear=tear();p.style.clipPath=shape(b.tear);b.append(p);b.onclick=()=>drop(b);$('#pile').append(b)}
+// real-looking paper, painted once per note: grain, fibres, creases, stains, ruled lines
+const PAPERS=['notebook','sticky','kraft','grid'];let paperNo=0;
+function paperTex(kind){
+  const W=720,H=240,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
+  const base={notebook:'#f4f2ea',sticky:'#f7e36a',kraft:'#b9905f',grid:'#eeeee6'}[kind];
+  x.fillStyle=base;x.fillRect(0,0,W,H);
+  const line=(a,b,c2,d,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(a,b);x.lineTo(c2,d);x.stroke()};
+  if(kind==='notebook'){for(let y=52;y<H;y+=38)line(0,y,W,y+rnd(-1,1),'#6f93c4aa',2);line(92,0,92,H,'#d4626299',2.5);
+    for(const hy of[60,180]){x.fillStyle='#00000030';x.beginPath();x.arc(36,hy+2,13,0,7);x.fill();x.fillStyle='#e9dfc6';x.beginPath();x.arc(36,hy,12,0,7);x.fill()}}
+  if(kind==='grid'){for(let gx=14;gx<W;gx+=28)line(gx,0,gx,H,'#7fa9a466',1.5);for(let gy=14;gy<H;gy+=28)line(0,gy,W,gy,'#7fa9a466',1.5)}
+  // blotchy pulp
+  const m=document.createElement('canvas'),mx=m.getContext('2d');m.width=36;m.height=12;
+  for(let i=0;i<36;i++)for(let j=0;j<12;j++){mx.fillStyle=Math.random()<.5?`rgba(90,60,20,${rnd(0,.08)})`:`rgba(255,255,255,${rnd(0,.15)})`;mx.fillRect(i,j,1,1)}
+  x.drawImage(m,0,0,W,H);
+  for(let i=0;i<(kind==='kraft'?900:260);i++){const px=rnd(0,W),py=rnd(0,H),a=rnd(0,7),l=rnd(3,kind==='kraft'?14:9);line(px,py,px+Math.cos(a)*l,py+Math.sin(a)*l,Math.random()<.6?'rgba(80,55,30,.22)':'rgba(255,255,255,.35)',rnd(.6,1.3))}
+  // folds: one side of each crease catches less light
+  for(let i=0;i<3;i++){const x1=rnd(W*.1,W*.9),x2=x1+rnd(-160,160);x.fillStyle=`rgba(60,40,10,${rnd(.025,.07)})`;x.beginPath();x.moveTo(x1,0);x.lineTo(x2,H);x.lineTo(i%2?W:0,H);x.lineTo(i%2?W:0,0);x.fill();
+    line(x1,0,x2,H,'rgba(60,40,10,.2)',1.6);line(x1+3,0,x2+3,H,'rgba(255,255,255,.55)',1.6)}
+  if(Math.random()<.3&&kind!=='sticky'){const px=rnd(W*.95,W*1.02),py=Math.random()<.5?rnd(0,30):rnd(H-30,H),rr=rnd(40,60);x.strokeStyle='rgba(120,70,20,.3)';x.lineWidth=rnd(4,8);x.beginPath();x.arc(px,py,rr,rnd(0,2),rnd(4,6.6));x.stroke();x.lineWidth=2;x.stroke()}
+  const d=x.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){const n=(Math.random()-.5)*(kind==='kraft'?34:20);p[i]+=n;p[i+1]+=n;p[i+2]+=n}x.putImageData(d,0,0);
+  return c.toDataURL('image/jpeg',.86)}
+function todo(t){const b=document.createElement('button'),p=document.createElement('span'),kind=PAPERS[paperNo++%PAPERS.length];
+  b.className='card '+kind;p.className='paper';p.textContent=t;b.tear=tear();
+  // torn kraft and notebook pages stay ragged; sticky notes and squared paper are nearly straight
+  const soft={sticky:.15,grid:.45}[kind];if(soft){b.tear.top=b.tear.top.map(v=>v*soft);b.tear.bot=b.tear.bot.map(v=>100-(100-v)*soft)}
+  p.style.clipPath=shape(b.tear);p.style.background=`url(${paperTex(kind)}) center/100% 100%`;b.append(p);b.onclick=()=>drop(b);$('#pile').append(b)}
 const burning=[];let parts=[],firing=false,flast=0;
 function burn(b){
   b.style.pointerEvents='none';b.classList.add('lit');navigator.vibrate?.(120);
@@ -827,8 +862,8 @@ function frame(){
   gx.globalAlpha=1;pops=pops.filter(p=>p.l>0);for(const p of pops){p.l-=.022;p.y-=.45;gx.globalAlpha=Math.min(1,p.l*2);word(p.text,p.x,p.y,20+8*Math.min(1,(1-p.l)*6),p.c,p.r)}
   gx.globalAlpha=1;gx.restore();
   box(3,3,194,314,null,2.6,900);
-  if(game!=='Boom box'){gx.globalAlpha=.85;word(String(pts),100,17,22,YEL);gx.globalAlpha=1}
-  if(over){star(100,160,94,YEL,800,12);word(endMsg,100,148,24,'#fff',-.06);if(game!=='Boom box')word(String(pts),100,120,22,RED);gx.font="900 12px 'Londrina Solid',cursive";gx.fillStyle=INK;gx.textAlign='center';gx.fillText(game==='Boom box'?'tap to try again':'tap any button',100,182)}
+  const sc=$('#score');if(sc.textContent!==String(pts)){sc.textContent=pts;sc.animate([{scale:1.45,rotate:'-6deg'},{scale:1,rotate:'0deg'}],{duration:260,easing:'ease-out'})}
+  if(over){star(100,160,94,YEL,800,12);word(endMsg,100,148,24,'#fff',-.06);gx.font="900 12px 'Londrina Solid',cursive";gx.fillStyle=INK;gx.textAlign='center';gx.fillText(game==='Boom box'?'tap to try again':'tap any button',100,182)}
 }
 function end(msg){clearInterval(timer);timer=null;over=true;endMsg=msg;shake=14;key=()=>play(game)}
 function stopGame(){$('#games .dpad').style.visibility='';gc.onpointercancel=null;clearInterval(timer);timer=null;cancelAnimationFrame(raf);raf=0;key=()=>{};gc.onpointermove=gc.onpointerup=gc.onpointerdown=null}
@@ -916,7 +951,7 @@ function boombox(){
   pads(['','','','']);$('#games .dpad').style.visibility='hidden';
   const C=21,GX=5.5,GY=30,cols=[YEL,RED,BLU,GRN,PNK];
   const SHAPES=['X','XX','X|X','XXX','X|X|X','XXXX','X|X|X|X','XXXXX','XX|XX','XX|X.','XX|.X','X.|XX','.X|XX','XXX|.X.','.X.|XXX','XX.|.XX','.XX|XX.','X..|X..|XXX','XXX|X..|X..','XXX|..X','X..|XXX','.X.|XXX|.X.','X.|.X','.X|X.','X..|.X.|..X','..X|.X.|X..','X...|.X..|..X.|...X','...X|..X.|.X..|X...','X.X|.X.|X.X','X.X|XXX','XXX|X.X','XXX|.X.|.X.','.X.|.X.|XXX','X..|XXX|X..','..X|XXX|..X','XX|X.|XX','XX|.X|XX','X.|XX|.X','.X|XX|X.','XX.|.X.|.XX','.XX|.X.|XX.','XXX|X..','XXX|..X','XX|X.|X.','XX|.X|.X','XXX|XXX|XXX'].map(t=>t.split('|').map(r=>[...r].map(c=>c==='X')));
-  let grid=Array.from({length:9},()=>Array(9).fill(0)),tray=[],drag=null,score=0;
+  let grid=Array.from({length:9},()=>Array(9).fill(0)),tray=[],drag=null;
   const deal=()=>{tray=[0,1,2].map(()=>({m:SHAPES[Math.random()*(Math.random()<.93?SHAPES.length-1:SHAPES.length)|0],c:cols[Math.random()*cols.length|0]}))};
   const fits=(m,x,y)=>m.every((r,j)=>r.every((v,i)=>!v||(x+i>=0&&x+i<9&&y+j>=0&&y+j<9&&!grid[y+j][x+i])));
   const anyFits=p=>grid.some((r,y)=>r.some((_,x)=>fits(p.m,x,y)));
@@ -926,11 +961,11 @@ function boombox(){
   const target=()=>{const{p,x,y}=drag,w=p.m[0].length*C,h=p.m.length*C,X=x-w/2,Y=y-h-24;return{X,Y,gx:Math.round((X-GX)/C),gy:Math.round((Y-GY)/C)}};
   const groups=()=>{const out=[];for(let i=0;i<9;i++){out.push(Array.from({length:9},(_,k)=>[k,i]),Array.from({length:9},(_,k)=>[i,k]),Array.from({length:9},(_,k)=>[(i%3)*3+k%3,(i/3|0)*3+(k/3|0)]))}return out.filter(g=>g.every(([x,y])=>grid[y][x]))};
   function place(p,x,y,slot){
-    p.m.forEach((r,j)=>r.forEach((v,i)=>{if(v){grid[y+j][x+i]=p.c;score++;burst(GX+(x+i)*C+C/2,GY+(y+j)*C+C,['#d8c89c'],2,1.3)}}));shake=3;navigator.vibrate?.(15);tray[slot]=null;
+    p.m.forEach((r,j)=>r.forEach((v,i)=>{if(v){grid[y+j][x+i]=p.c;pts++;burst(GX+(x+i)*C+C/2,GY+(y+j)*C+C,['#d8c89c'],2,1.3)}}));shake=3;navigator.vibrate?.(15);tray[slot]=null;
     const full=groups();
     if(full.length){const gone=new Map();full.forEach(g=>g.forEach(([gx,gy])=>gone.set(gx+gy*9,grid[gy][gx])));
       gone.forEach((c,k)=>{const gx=k%9,gy=k/9|0;burst(GX+gx*C+C/2,GY+gy*C+C/2,[c,c,YEL],6,4.6);grid[gy][gx]=0});
-      score+=18*full.length*full.length;shake=8+full.length*6;navigator.vibrate?.(60);
+      pts+=18*full.length*full.length;shake=8+full.length*6;navigator.vibrate?.(60);
       pop(['boom!','KA-BOOM!','MEGA BOOM!','UNHINGED!'][Math.min(3,full.length-1)],100,GY+y*C+10,full.length>1?PNK:YEL)}
     if(tray.every(t=>!t))deal();
     if(!tray.some(t=>t&&anyFits(t))){end('No room left.');key=()=>{};setTimeout(()=>{if(game==='Boom box'&&over)gc.onpointerdown=()=>play(game)},500)}
@@ -941,7 +976,6 @@ function boombox(){
   gc.onpointerup=()=>{if(!drag)return;const{gx,gy}=target(),d=drag;drag=null;if(fits(d.p.m,gx,gy))place(d.p,gx,gy,d.slot)};
   gc.onpointercancel=()=>drag=null;
   scene=()=>{
-    word(String(score),100,17,22,YEL);
     for(let y=0;y<9;y++)for(let x=0;x<9;x++){gx.fillStyle=((x/3|0)+(y/3|0))%2?'#efe2c2':'#fbf5e6';gx.fillRect(GX+x*C,GY+y*C,C,C);gx.strokeStyle='#1d171233';gx.lineWidth=.7;gx.strokeRect(GX+x*C,GY+y*C,C,C)}
     for(let i=0;i<=9;i+=3){blob([[GX+i*C,GY],[GX+i*C,GY+4.5*C],[GX+i*C,GY+9*C]],null,1.8,i+200,false);blob([[GX,GY+i*C],[GX+4.5*C,GY+i*C],[GX+9*C,GY+i*C]],null,1.8,i+300,false)}
     grid.forEach((r,y)=>r.forEach((c,x)=>c&&tile(GX+x*C,GY+y*C,C,c,x*17+y*31)));
