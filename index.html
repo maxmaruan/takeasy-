@@ -543,13 +543,11 @@ h2{font-size:36px;line-height:1}
 #closed{z-index:70;background:#1d1712}
 #play .tile.rand .ic{width:66px;height:66px;margin:-6px 0}
 #menubtn svg path{stroke-width:4.4}
-/* smash: the card is a painted picture */
-#stage .big{background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;border:0;border-radius:0;box-shadow:none;height:min(320px,33dvh);min-height:0;padding:0;flex:none;filter:drop-shadow(5px 6px 0 #1d171233)}
 #letgo #lmsg:not(:empty){position:absolute;left:24px;right:24px;top:50%;translate:0 -50%;font-size:30px;line-height:1.8;pointer-events:none}
 /* about: no bottom strip, no scroll, tilted croc under the menu button */
 #app #about{bottom:0;overflow:hidden;padding-bottom:0}
 #app #about .crocwrap{flex:1 1 0;min-height:0;margin:0 -20px;overflow:visible}
-#app #about .crocwrap .croc{inset:8px 14px 14px;width:auto;height:auto;rotate:-9deg}
+#app #about .crocwrap .croc{inset:16px 96px 20px 6px;width:auto;height:auto;rotate:-9deg}
 </style>
 </head>
 <body>
@@ -731,7 +729,7 @@ $('#tmusic').onclick=()=>{musicOn=!musicOn;store.set('music',musicOn);if(musicOn
 addEventListener('pointerdown',()=>playMusic(),{once:true});
 paintToggles();
 
-function go(id){requestAnimationFrame(()=>fitCroc());if(id==='smash')setTimeout(()=>{if(!$('#stage .big')?.dataset.hit)show()},30);
+function go(id){requestAnimationFrame(()=>fitCroc());
   cur=id;$$('.s').forEach(s=>s.classList.toggle('on',s.id===id));paint();
   toggleMenu(false);
   $('#menubtn').hidden=['pre','intro','how','timer'].includes(id);$('#app').classList.toggle('nav',!$('#menubtn').hidden);
@@ -957,32 +955,19 @@ function fly(s,dx,dy,spin,scale,ms){s.animate([{transform:'translate(-50%,-50%)'
 function show(){
   const st=$('#stage');st.textContent='';
   if(!queue.length){const p=document.createElement('p');p.className='hand';p.textContent='All gone. They had it coming.';const r=document.createElement('button');r.className='btn';r.textContent='Bring them back';r.onclick=()=>{queue=[...nasty];show()};st.append(p,r);return}
-  const b=document.createElement('button');b.className='big';b.dataset.text=queue[0];b.ariaLabel=queue[0];b.dataset.style=STYLES[styleNo++%STYLES.length];b.onclick=()=>attack(b);st.append(b);
-  const paint=()=>{if(b.isConnected&&b.offsetWidth&&!b.dataset.hit)b.style.backgroundImage=`url(${paintCard(b.dataset.text,b.dataset.style,b.offsetWidth,b.offsetHeight).toDataURL()})`};requestAnimationFrame(paint);document.fonts?.ready.then(paint);
+  const b=document.createElement('button');b.className='big';b.textContent=queue[0];b.onclick=()=>attack(b);st.append(b);
 }
 /* smash: three ways to destroy a thought, taking turns (all cartoon) */
 const R=(a,b)=>a+Math.random()*(b-a),REDS=['#c1121f','#e01b24','#8f0a14'],WAYS=['apes','boom','blood'];let turn=0;
-// five ways a nasty thought shows up; the same picture is the card and what gets blown apart
-const STYLES=['shout','stamp','ransom','notify','tag'];let styleNo=Math.random()*5|0;
-function paintCard(text,style,w,h){
-  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=w*2;c.height=h*2;x.scale(2,2);x.lineJoin=x.lineCap='round';
-  const F=n=>`900 ${n}px 'Londrina Solid',cursive`,HAND=n=>`${n}px 'Rock Salt',cursive`;
-  const lines=(t,max)=>{const out=[''];for(const word of t.split(' ')){const u=(out.at(-1)+' '+word).trim();if(x.measureText(u).width>max&&out.at(-1))out.push(word);else out[out.length-1]=u}return out};
-  const write=(t,cx,cy,max,size,color,gap=1.08)=>{const l=lines(t,max);x.fillStyle=color;x.textAlign='center';x.textBaseline='middle';l.forEach((v,i)=>x.fillText(v,cx,cy+(i-(l.length-1)/2)*size*gap,max))};
-  const shape=(pts,fill,lw=5)=>{x.beginPath();pts.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](a,b));x.closePath();x.fillStyle=fill;x.fill();x.lineWidth=lw;x.strokeStyle='#1d1712';x.stroke()};
-  const rect=(a,b,cw,ch,r,fill,lw=5)=>{x.beginPath();x.roundRect(a,b,cw,ch,r);x.fillStyle=fill;x.fill();if(lw){x.lineWidth=lw;x.strokeStyle='#1d1712';x.stroke()}};
-  if(style==='shout'){const pts=Array.from({length:30},(_,i)=>{const a=i/30*6.283,k=i%2?.86:1;return[w/2+Math.cos(a)*(w/2-5)*k,h/2+Math.sin(a)*(h/2-5)*k]});shape(pts,'#ffc52e');x.font=F(44);write(text.toUpperCase(),w/2,h/2,w*.62,44,'#1d1712')}
-  else if(style==='stamp'){rect(6,6,w-12,h-12,10,'#f8f0d8');for(let y=44;y<h-12;y+=30){x.beginPath();x.moveTo(12,y);x.lineTo(w-12,y);x.lineWidth=1;x.strokeStyle='#6f93c466';x.stroke()}
-    x.save();x.translate(w/2,h/2);x.rotate(-.12);x.strokeStyle='#c1121f';x.lineWidth=7;x.strokeRect(-w*.4,-h*.31,w*.8,h*.62);x.lineWidth=2;x.strokeRect(-w*.4+9,-h*.31+9,w*.8-18,h*.62-18);x.font=F(42);write(text.toUpperCase(),0,0,w*.7,42,'#c1121f');x.restore()}
-  else if(style==='ransom'){rect(6,6,w-12,h-12,6,'#e9e2cf');x.font=F(40);const rows=lines(text,w*.56),step=Math.min(64,(h-40)/rows.length);
-    rows.forEach((row,j)=>{const chars=[...row],cw=Math.min(34,(w-36)/chars.length);let px=w/2-cw*chars.length/2+cw/2;const py=h/2+(j-(rows.length-1)/2)*step;
-      chars.forEach((ch,i)=>{if(ch!==' '){const k=(ch.charCodeAt(0)+i*7+j*3)%4,bg=['#fff','#1d1712','#ff5b2e','#8fb4ff'][k];x.save();x.translate(px,py);x.rotate((((i*53+j*31)%11)-5)/36);rect(-cw/2+1,-25,cw-2,50,2,bg,1.5);x.fillStyle=k===1?'#fff':'#1d1712';x.font=(i%3?F(36):"700 30px Georgia,serif");x.textAlign='center';x.textBaseline='middle';x.fillText(i%2?ch.toUpperCase():ch,0,2);x.restore()}px+=cw})})}
-  else if(style==='notify'){rect(6,6,w-12,h-12,40,'#1d1712');rect(22,h*.1,w-44,h*.8,24,'#fff');rect(38,h*.1+12,38,38,10,'#ff5b2e',3);x.fillStyle='#1d1712';x.textBaseline='middle';x.textAlign='left';x.font=F(22);x.fillText('Inner critic',86,h*.1+24);x.fillStyle='#6b625a';x.font=F(17);x.fillText('now, again',86,h*.1+44);x.font=F(32);write(text,w/2,h*.65,w-84,32,'#1d1712')}
-  else{rect(6,6,w-12,h-12,26,'#e8202a');rect(6,h*.3,w-12,h*.54,0,'#fff');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';const k=Math.min(1,h/280);x.font=F(52*k);x.fillText('HELLO',w/2,h*.12);x.font=F(19*Math.max(k,.8));x.fillText('my brain keeps saying',w/2,h*.25);x.font=HAND(27);write(text,w/2,h*.57,w-52,27,'#1d1712',1.6)}
-  return c}
+function cardImage(b,w,h){
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=w*2;c.height=h*2;x.scale(2,2);
+  x.fillStyle='#fff';x.strokeStyle='#1d1712';x.lineWidth=5;x.beginPath();x.roundRect(3,3,w-6,h-6,[28,60,28,46]);x.fill();x.stroke();
+  x.fillStyle='#1d1712';x.textAlign='center';x.textBaseline='middle';x.font="900 46px 'Londrina Solid',cursive";
+  const lines=[''];for(const word of b.textContent.split(' ')){const t=(lines.at(-1)+' '+word).trim();if(x.measureText(t).width>w-40&&lines.at(-1))lines.push(word);else lines[lines.length-1]=t}
+  lines.forEach((l,i)=>x.fillText(l,w/2,h/2+(i-(lines.length-1)/2)*52,w-24));return c}
 function attack(b,way){
   if(b.dataset.hit)return;b.dataset.hit=1;way=way||WAYS[turn++%WAYS.length];
-  const r=b.getBoundingClientRect(),W=innerWidth,H=innerHeight,cx=r.left+r.width/2,cy=r.top+r.height/2,w=r.width,h=r.height,img=paintCard(b.dataset.text,b.dataset.style,w,h);
+  const r=b.getBoundingClientRect(),W=innerWidth,H=innerHeight,cx=r.left+r.width/2,cy=r.top+r.height/2,w=r.width,h=r.height,img=cardImage(b,w,h);
   b.style.visibility='hidden';
   const cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=W;cv.height=H;cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:55;pointer-events:none;background:none;border:0;border-radius:0';document.body.append(cv);
   let cracks=[],bits=[],shards=[],bursts=[],words=[],flash=0,flashColor='#fff',shake=0,done={};
