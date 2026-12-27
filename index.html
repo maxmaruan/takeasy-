@@ -910,7 +910,7 @@ function bricks(){
 function boombox(){
   pads(['','','','']);$('#games .dpad').style.visibility='hidden';
   const C=21,GX=5.5,GY=30,cols=[YEL,RED,BLU,GRN,PNK];
-  const SHAPES=['X','XX','X|X','XXX','X|X|X','XXXX','X|X|X|X','XXXXX','XX|XX','XX|X.','XX|.X','X.|XX','.X|XX','XXX|.X.','.X.|XXX','XX.|.XX','.XX|XX.','X..|X..|XXX','XXX|X..|X..','XXX|..X','X..|XXX','.X.|XXX|.X.','XXX|XXX|XXX'].map(t=>t.split('|').map(r=>[...r].map(c=>c==='X')));
+  const SHAPES=['X','XX','X|X','XXX','X|X|X','XXXX','X|X|X|X','XXXXX','XX|XX','XX|X.','XX|.X','X.|XX','.X|XX','XXX|.X.','.X.|XXX','XX.|.XX','.XX|XX.','X..|X..|XXX','XXX|X..|X..','XXX|..X','X..|XXX','.X.|XXX|.X.','X.|.X','.X|X.','X..|.X.|..X','..X|.X.|X..','X...|.X..|..X.|...X','...X|..X.|.X..|X...','X.X|.X.|X.X','X.X|XXX','XXX|X.X','XXX|.X.|.X.','.X.|.X.|XXX','X..|XXX|X..','..X|XXX|..X','XX|X.|XX','XX|.X|XX','X.|XX|.X','.X|XX|X.','XX.|.X.|.XX','.XX|.X.|XX.','XXX|X..','XXX|..X','XX|X.|X.','XX|.X|.X','XXX|XXX|XXX'].map(t=>t.split('|').map(r=>[...r].map(c=>c==='X')));
   let grid=Array.from({length:9},()=>Array(9).fill(0)),tray=[],drag=null,score=0;
   const deal=()=>{tray=[0,1,2].map(()=>({m:SHAPES[Math.random()*(Math.random()<.93?SHAPES.length-1:SHAPES.length)|0],c:cols[Math.random()*cols.length|0]}))};
   const fits=(m,x,y)=>m.every((r,j)=>r.every((v,i)=>!v||(x+i>=0&&x+i<9&&y+j>=0&&y+j<9&&!grid[y+j][x+i])));
