@@ -392,6 +392,9 @@ h2{font-size:36px;line-height:1}
 #pile{gap:12px!important}
 /* score above the board */
 #score{flex:none;text-align:center;font:900 44px/1 'Londrina Solid',cursive;color:var(--ink)}
+/* time's up: logo on top, no extra minutes */
+.end .logo{width:min(88%,340px);color:#1d1712}
+.end h1,.end h2{color:#fff}
 </style>
 </head>
 <body>
@@ -512,10 +515,11 @@ h2{font-size:36px;line-height:1}
 <div class="over" id="view"><img id="big" alt="your picture"><p id="vmsg"></p><button class="btn" id="dl" hidden>Save to phone</button><button class="btn w sm" id="bin">Bin it</button><button class="btn a sm" id="vx">Close</button></div>
 
 <div class="end" id="end">
+  <div class="logo" data-logo></div>
   <h1>That's plenty.</h1>
   <p class="hand">Go drink some water. You did nothing wrong.</p>
+  <h2>Back in 3 hours.</h2>
   <button class="btn" id="bye">Bye for now</button>
-  <button class="btn w sm" id="more">5 more minutes</button>
 </div>
 </div>
 
@@ -581,7 +585,6 @@ function pick(n,smooth){mins=n;wheel.scrollTo({top:(n-1)*60,behavior:smooth?'smo
 wheel.onscroll=()=>{const n=Math.min(30,Math.max(1,Math.round(wheel.scrollTop/60)+1));if(n!==mins){mins=n;mark()}};
 $('#start').onclick=()=>{deadline=Date.now()+mins*60000;go('play')};
 setInterval(()=>{if(deadline&&Date.now()>=deadline){deadline=0;stopGame();stopCam();stopMic();$('#end').classList.add('on')}},1000);
-$('#more').onclick=()=>{deadline=Date.now()+3e5;$('#end').classList.remove('on')};
 $('#bye').onclick=()=>{$('#end').classList.remove('on');go('intro')};
 
 /* sketch */
