@@ -395,6 +395,9 @@ h2{font-size:36px;line-height:1}
 /* time's up: logo on top, no extra minutes */
 .end .logo{width:min(88%,340px);color:#1d1712}
 .end h1,.end h2{color:#fff}
+/* score sits right on top of the board */
+#games .screen{flex-direction:column;justify-content:center;align-items:center;gap:6px}
+#games #game{flex:0 1 auto;min-height:0;width:100%;height:auto;aspect-ratio:200/320}
 </style>
 </head>
 <body>
@@ -478,8 +481,7 @@ h2{font-size:36px;line-height:1}
 
 <section class="s" id="games">
   <header class="gtop"><button class="back" data-go="play" aria-label="Back">←</button><div class="chips" id="picker"></div></header>
-  <div id="score" aria-live="polite">0</div>
-  <div class="screen"><canvas id="game" width="200" height="320"></canvas></div>
+  <div class="screen"><div id="score" aria-live="polite">0</div><canvas id="game" width="200" height="320"></canvas></div>
   <div class="dpad"><button data-k="0"></button><button data-k="1"></button><button data-k="2"></button><button data-k="3"></button></div>
 </section>
 
@@ -952,7 +954,7 @@ function bricks(){
 /* boom box: drag shapes onto a 9x9 board; full rows, columns and 3x3 squares blow up */
 function boombox(){
   pads(['','','','']);$('#games .dpad').style.visibility='hidden';
-  const C=21,GX=5.5,GY=30,cols=[YEL,RED,BLU,GRN,PNK];
+  const C=21,GX=5.5,GY=9,cols=[YEL,RED,BLU,GRN,PNK];
   const SHAPES=['X','XX','X|X','XXX','X|X|X','XXXX','X|X|X|X','XXXXX','XX|XX','XX|X.','XX|.X','X.|XX','.X|XX','XXX|.X.','.X.|XXX','XX.|.XX','.XX|XX.','X..|X..|XXX','XXX|X..|X..','XXX|..X','X..|XXX','.X.|XXX|.X.','X.|.X','.X|X.','X..|.X.|..X','..X|.X.|X..','X...|.X..|..X.|...X','...X|..X.|.X..|X...','X.X|.X.|X.X','X.X|XXX','XXX|X.X','XXX|.X.|.X.','.X.|.X.|XXX','X..|XXX|X..','..X|XXX|..X','XX|X.|XX','XX|.X|XX','X.|XX|.X','.X|XX|X.','XX.|.X.|.XX','.XX|.X.|XX.','XXX|X..','XXX|..X','XX|X.|X.','XX|.X|.X','XXX|XXX|XXX'].map(t=>t.split('|').map(r=>[...r].map(c=>c==='X')));
   let grid=Array.from({length:9},()=>Array(9).fill(0)),tray=[],drag=null;
   const deal=()=>{tray=[0,1,2].map(()=>({m:SHAPES[Math.random()*(Math.random()<.93?SHAPES.length-1:SHAPES.length)|0],c:cols[Math.random()*cols.length|0]}))};
@@ -982,7 +984,7 @@ function boombox(){
     for(let y=0;y<9;y++)for(let x=0;x<9;x++){gx.fillStyle=((x/3|0)+(y/3|0))%2?'#efe2c2':'#fbf5e6';gx.fillRect(GX+x*C,GY+y*C,C,C);gx.strokeStyle='#1d171233';gx.lineWidth=.7;gx.strokeRect(GX+x*C,GY+y*C,C,C)}
     for(let i=0;i<=9;i+=3){blob([[GX+i*C,GY],[GX+i*C,GY+4.5*C],[GX+i*C,GY+9*C]],null,1.8,i+200,false);blob([[GX,GY+i*C],[GX+4.5*C,GY+i*C],[GX+9*C,GY+i*C]],null,1.8,i+300,false)}
     grid.forEach((r,y)=>r.forEach((c,x)=>c&&tile(GX+x*C,GY+y*C,C,c,x*17+y*31)));
-    tray.forEach((p,i)=>{if(!p||(drag&&drag.slot===i))return;const size=Math.min(13,60/p.m[0].length,62/p.m.length);gx.globalAlpha=anyFits(p)?1:.3;draw(p,33.5+i*66.5-p.m[0].length*size/2,268-p.m.length*size/2,size);gx.globalAlpha=1});
+    tray.forEach((p,i)=>{if(!p||(drag&&drag.slot===i))return;const size=Math.min(13,60/p.m[0].length,62/p.m.length);gx.globalAlpha=anyFits(p)?1:.3;draw(p,33.5+i*66.5-p.m[0].length*size/2,256-p.m.length*size/2,size);gx.globalAlpha=1});
     if(drag){const t=target();if(fits(drag.p.m,t.gx,t.gy)){gx.globalAlpha=.35;draw(drag.p,GX+t.gx*C,GY+t.gy*C,C);gx.globalAlpha=1}draw(drag.p,t.X,t.Y,C)}
   };
   deal();
