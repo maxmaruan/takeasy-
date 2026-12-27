@@ -548,6 +548,17 @@ h2{font-size:36px;line-height:1}
 #app #about{bottom:0;overflow:hidden;padding-bottom:0}
 #app #about .crocwrap{flex:1 1 0;min-height:0;margin:0 -20px;overflow:visible}
 #app #about .crocwrap .croc{inset:16px 96px 20px 6px;width:auto;height:auto;rotate:-9deg}
+#play .tiles{grid-template-rows:repeat(3,minmax(0,1fr)) 64px}
+#play .tile[data-go="mood"] .ic{max-height:120px}
+#mood{overflow:hidden;gap:8px}
+#mood h2,#mood .sub{margin:0;flex:none}
+#mc{flex:1;min-height:0;width:100%;cursor:ns-resize}
+#mshots{display:flex;gap:6px;flex:none;height:58px}#mshots[hidden]{display:none}
+#mshots button{width:calc((100% - 30px)/6);background:#fff8e8 center/cover;border:2px solid #1d1712;border-radius:9px;padding:0;cursor:pointer}
+#mshots button.on{border-width:4px;translate:0 -3px}
+#mbar{display:flex;gap:10px;flex:none}#mbar .btn{flex:1;font-size:22px;padding:11px 6px;white-space:nowrap}#mbar .btn[hidden]{display:none}
+#mc,#mbar{touch-action:none}
+#menu #pick{margin:14px 0 -4px}
 </style>
 </head>
 <body>
@@ -593,7 +604,8 @@ h2{font-size:36px;line-height:1}
     <button class="tile" data-go="faces" style="background:var(--e)"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="#fff"/><g fill="none" stroke="#1d1712" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M89.6 49.0Q83.9 59.6 81.2 71.6Q70.5 80.5 61.2 86.3Q52.1 84.1 36.9 85.3Q30.1 79.8 18.4 71.8Q14.0 61.0 10.5 50.6Q17.7 41.2 20.0 29.1Q26.2 19.7 39.7 14.7Q49.5 16.2 62.1 14.9Q70.2 19.2 80.6 26.5Q83.8 41.2 87.5 48.4M43.5 38.9Q45.2 42.5 41.7 45.1Q41.7 47.3 35.1 47.6Q30.5 46.0 30.2 45.2Q25.9 43.1 26.2 41.6Q26.4 37.0 30.5 33.3Q35.4 32.2 35.2 30.7Q36.8 31.9 41.6 34.9Q45.4 36.8 43.5 39.2M69.2 36.1Q67.7 40.9 67.0 39.5Q68.2 41.7 65.5 41.6Q64.3 41.3 61.4 40.0Q60.5 34.9 59.6 36.0Q64.3 35.7 63.4 32.6Q67.6 33.3 69.1 33.2Q69.9 36.0 69.3 38.4M28.5 61.6Q35.9 68.4 40.5 67.5Q49.6 66.6 56.5 68.5Q62.7 61.3 75.4 58.2M47.8 70.4Q45.5 73.9 48.4 82.4Q53.0 84.5 56.0 89.9Q60.5 85.8 63.2 81.0Q62.4 73.6 62.3 67.9M54.9 72.1Q52.5 74.6 55.3 82.0"/><path stroke-width="1.3" transform="translate(1.2 1)" d="M89.6 49.0Q83.9 59.6 81.2 71.6Q70.5 80.5 61.2 86.3Q52.1 84.1 36.9 85.3Q30.1 79.8 18.4 71.8Q14.0 61.0 10.5 50.6Q17.7 41.2 20.0 29.1Q26.2 19.7 39.7 14.7Q49.5 16.2 62.1 14.9Q70.2 19.2 80.6 26.5Q83.8 41.2 87.5 48.4M43.5 38.9Q45.2 42.5 41.7 45.1Q41.7 47.3 35.1 47.6Q30.5 46.0 30.2 45.2Q25.9 43.1 26.2 41.6Q26.4 37.0 30.5 33.3Q35.4 32.2 35.2 30.7Q36.8 31.9 41.6 34.9Q45.4 36.8 43.5 39.2M69.2 36.1Q67.7 40.9 67.0 39.5Q68.2 41.7 65.5 41.6Q64.3 41.3 61.4 40.0Q60.5 34.9 59.6 36.0Q64.3 35.7 63.4 32.6Q67.6 33.3 69.1 33.2Q69.9 36.0 69.3 38.4M28.5 61.6Q35.9 68.4 40.5 67.5Q49.6 66.6 56.5 68.5Q62.7 61.3 75.4 58.2M47.8 70.4Q45.5 73.9 48.4 82.4Q53.0 84.5 56.0 89.9Q60.5 85.8 63.2 81.0Q62.4 73.6 62.3 67.9M54.9 72.1Q52.5 74.6 55.3 82.0"/></g><circle cx="38" cy="42" r="3.5" fill="#1d1712"/><circle cx="65" cy="38" r="2.5" fill="#1d1712"/></svg><b>Make<br>faces</b></button>
     <button class="tile" data-go="letgo" style="background:var(--d)"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M50 8C66 28 62 36 74 34C88 58 76 90 50 92C22 90 14 62 30 40C34 52 40 52 40 46C36 30 46 22 50 8Z"/><g fill="none" stroke="#1d1712" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M51.2 8.3Q53.1 15.3 60.9 24.1Q59.0 31.8 64.0 34.7Q68.7 34.4 74.9 33.4Q76.6 45.9 83.5 56.7Q75.0 70.6 73.2 82.0Q60.7 88.9 50.9 90.6Q40.5 85.4 26.4 83.1Q23.1 73.6 18.9 63.2Q23.3 49.2 30.0 39.5Q35.2 48.1 40.7 50.4Q39.0 42.2 40.0 32.7Q44.9 17.8 49.2 9.1M49.5 86.9Q46.5 80.7 38.6 74.4Q39.0 70.1 41.9 63.3Q46.0 58.9 52.9 52.4Q52.2 56.1 53.9 63.6Q58.8 64.1 61.7 66.9Q63.1 72.3 61.3 79.6Q55.4 82.2 50.4 84.7"/><path stroke-width="1.3" transform="translate(1.2 1)" d="M51.2 8.3Q53.1 15.3 60.9 24.1Q59.0 31.8 64.0 34.7Q68.7 34.4 74.9 33.4Q76.6 45.9 83.5 56.7Q75.0 70.6 73.2 82.0Q60.7 88.9 50.9 90.6Q40.5 85.4 26.4 83.1Q23.1 73.6 18.9 63.2Q23.3 49.2 30.0 39.5Q35.2 48.1 40.7 50.4Q39.0 42.2 40.0 32.7Q44.9 17.8 49.2 9.1M49.5 86.9Q46.5 80.7 38.6 74.4Q39.0 70.1 41.9 63.3Q46.0 58.9 52.9 52.4Q52.2 56.1 53.9 63.6Q58.8 64.1 61.7 66.9Q63.1 72.3 61.3 79.6Q55.4 82.2 50.4 84.7"/></g></svg><b>Let it<br>burn</b></button>
     <button class="tile" data-go="games" style="background:var(--b)"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M14 40Q18 24 40 30L62 30Q86 22 88 46Q96 80 80 78Q70 76 62 64L38 64Q28 80 18 76Q6 70 14 40Z"/><g fill="none" stroke="#1d1712" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.7 41.4Q17.3 35.3 23.4 28.4Q29.5 27.0 41.4 31.1Q52.6 31.6 63.5 28.9Q70.4 29.0 78.2 29.4Q84.4 39.4 86.8 46.5Q90.4 59.3 91.4 71.1Q84.5 76.2 79.7 78.3Q73.1 72.1 61.4 63.1Q49.1 64.7 39.6 65.3Q30.5 70.5 25.0 77.3Q17.5 71.5 11.0 70.1Q14.0 55.6 13.6 41.4M24.4 44.9Q29.8 48.5 41.6 47.3M32.3 37.4Q29.9 45.2 31.1 56.4M74.3 42.9Q70.2 42.6 70.5 47.3Q67.3 47.9 67.5 47.0Q67.6 44.3 63.6 43.1Q61.4 39.6 62.9 38.6Q62.9 41.0 66.2 38.4Q70.1 38.8 71.6 39.5Q74.0 41.2 73.2 42.6M81.7 54.2Q80.1 54.2 80.2 57.9Q74.8 56.7 76.1 58.1Q72.6 58.5 72.7 55.6Q70.9 53.6 70.0 53.0Q70.7 52.9 73.8 48.0Q78.8 51.3 78.3 50.3Q79.9 53.2 80.0 55.0M51.6 30.7Q51.2 26.3 47.6 19.1Q54.7 15.5 56.7 12.4Q59.1 7.0 56.5 5.3"/><path stroke-width="1.3" transform="translate(1.2 1)" d="M13.7 41.4Q17.3 35.3 23.4 28.4Q29.5 27.0 41.4 31.1Q52.6 31.6 63.5 28.9Q70.4 29.0 78.2 29.4Q84.4 39.4 86.8 46.5Q90.4 59.3 91.4 71.1Q84.5 76.2 79.7 78.3Q73.1 72.1 61.4 63.1Q49.1 64.7 39.6 65.3Q30.5 70.5 25.0 77.3Q17.5 71.5 11.0 70.1Q14.0 55.6 13.6 41.4M24.4 44.9Q29.8 48.5 41.6 47.3M32.3 37.4Q29.9 45.2 31.1 56.4M74.3 42.9Q70.2 42.6 70.5 47.3Q67.3 47.9 67.5 47.0Q67.6 44.3 63.6 43.1Q61.4 39.6 62.9 38.6Q62.9 41.0 66.2 38.4Q70.1 38.8 71.6 39.5Q74.0 41.2 73.2 42.6M81.7 54.2Q80.1 54.2 80.2 57.9Q74.8 56.7 76.1 58.1Q72.6 58.5 72.7 55.6Q70.9 53.6 70.0 53.0Q70.7 52.9 73.8 48.0Q78.8 51.3 78.3 50.3Q79.9 53.2 80.0 55.0M51.6 30.7Q51.2 26.3 47.6 19.1Q54.7 15.5 56.7 12.4Q59.1 7.0 56.5 5.3"/></g></svg><b class="long">Procrastinate<br>with pleasure</b></button>
-    <button class="tile wide" data-go="smash" style="background:#e8202a"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><path fill="#ffc52e" d="M50 6L60 30L86 16L76 42L96 52L72 62L84 88L56 74L44 94L36 70L10 82L26 56L4 42L30 36L20 10L42 28Z"/><g fill="none" stroke="#1d1712" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M50.3 4.5Q55.7 16.7 61.1 30.5Q72.0 25.1 86.4 15.5Q82.7 31.0 77.3 43.2Q86.8 48.0 96.3 52.1Q86.5 56.2 70.7 62.7Q78.0 75.2 84.3 87.2Q68.4 78.8 56.9 75.3Q51.0 82.0 45.5 95.0Q40.0 79.4 37.1 70.4Q23.6 73.5 10.7 80.5Q17.9 67.2 25.6 57.2Q16.3 50.6 3.4 41.6Q17.5 36.6 29.7 37.5Q26.3 24.9 19.4 10.6Q32.5 20.1 41.8 27.0Q43.5 19.0 51.4 5.3M38.8 41.7Q43.2 46.8 46.4 48.4M64.2 41.0Q58.1 43.3 55.3 49.3M35.8 62.8Q38.4 62.0 42.9 55.7Q45.5 62.3 50.5 64.2Q53.5 58.0 56.5 56.9Q63.0 57.8 63.2 63.1"/><path stroke-width="1.3" transform="translate(1.2 1)" d="M50.3 4.5Q55.7 16.7 61.1 30.5Q72.0 25.1 86.4 15.5Q82.7 31.0 77.3 43.2Q86.8 48.0 96.3 52.1Q86.5 56.2 70.7 62.7Q78.0 75.2 84.3 87.2Q68.4 78.8 56.9 75.3Q51.0 82.0 45.5 95.0Q40.0 79.4 37.1 70.4Q23.6 73.5 10.7 80.5Q17.9 67.2 25.6 57.2Q16.3 50.6 3.4 41.6Q17.5 36.6 29.7 37.5Q26.3 24.9 19.4 10.6Q32.5 20.1 41.8 27.0Q43.5 19.0 51.4 5.3M38.8 41.7Q43.2 46.8 46.4 48.4M64.2 41.0Q58.1 43.3 55.3 49.3M35.8 62.8Q38.4 62.0 42.9 55.7Q45.5 62.3 50.5 64.2Q53.5 58.0 56.5 56.9Q63.0 57.8 63.2 63.1"/></g><circle cx="43" cy="51" r="3.5" fill="#1d1712"/><circle cx="60" cy="51" r="3.5" fill="#1d1712"/></svg><b>Smash shame<br>&amp; guilt</b></button>
+    <button class="tile" data-go="smash" style="background:#e8202a"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><path fill="#ffc52e" d="M50 6L60 30L86 16L76 42L96 52L72 62L84 88L56 74L44 94L36 70L10 82L26 56L4 42L30 36L20 10L42 28Z"/><g fill="none" stroke="#1d1712" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M50.3 4.5Q55.7 16.7 61.1 30.5Q72.0 25.1 86.4 15.5Q82.7 31.0 77.3 43.2Q86.8 48.0 96.3 52.1Q86.5 56.2 70.7 62.7Q78.0 75.2 84.3 87.2Q68.4 78.8 56.9 75.3Q51.0 82.0 45.5 95.0Q40.0 79.4 37.1 70.4Q23.6 73.5 10.7 80.5Q17.9 67.2 25.6 57.2Q16.3 50.6 3.4 41.6Q17.5 36.6 29.7 37.5Q26.3 24.9 19.4 10.6Q32.5 20.1 41.8 27.0Q43.5 19.0 51.4 5.3M38.8 41.7Q43.2 46.8 46.4 48.4M64.2 41.0Q58.1 43.3 55.3 49.3M35.8 62.8Q38.4 62.0 42.9 55.7Q45.5 62.3 50.5 64.2Q53.5 58.0 56.5 56.9Q63.0 57.8 63.2 63.1"/><path stroke-width="1.3" transform="translate(1.2 1)" d="M50.3 4.5Q55.7 16.7 61.1 30.5Q72.0 25.1 86.4 15.5Q82.7 31.0 77.3 43.2Q86.8 48.0 96.3 52.1Q86.5 56.2 70.7 62.7Q78.0 75.2 84.3 87.2Q68.4 78.8 56.9 75.3Q51.0 82.0 45.5 95.0Q40.0 79.4 37.1 70.4Q23.6 73.5 10.7 80.5Q17.9 67.2 25.6 57.2Q16.3 50.6 3.4 41.6Q17.5 36.6 29.7 37.5Q26.3 24.9 19.4 10.6Q32.5 20.1 41.8 27.0Q43.5 19.0 51.4 5.3M38.8 41.7Q43.2 46.8 46.4 48.4M64.2 41.0Q58.1 43.3 55.3 49.3M35.8 62.8Q38.4 62.0 42.9 55.7Q45.5 62.3 50.5 64.2Q53.5 58.0 56.5 56.9Q63.0 57.8 63.2 63.1"/></g><circle cx="43" cy="51" r="3.5" fill="#1d1712"/><circle cx="60" cy="51" r="3.5" fill="#1d1712"/></svg><b>Smash shame<br>&amp; guilt</b></button>
+    <button class="tile" data-go="mood" style="background:linear-gradient(165deg,#ffc52e,#ff8fc4 55%,#8fb4ff)"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><path fill="#ffc52e" d="M63 16Q79 16 81 32Q81 48 65 49Q49 48 48 33Q49 17 63 16Z"/><path fill="#fff" d="M26 68Q10 67 12 54Q14 43 27 45Q29 30 45 31Q59 32 61 46Q75 43 78 55Q79 68 64 68Q45 70 26 68Z"/><g fill="none" stroke="#1d1712" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="3.6" d="M63 16Q79 16 81 32Q81 40 76 45M26 68Q10 67 12 54Q14 43 27 45Q29 30 45 31Q59 32 61 46Q75 43 78 55Q79 68 64 68Q45 70 26 68ZM65 9L65 2M82 16L88 10M87 33L96 33M80 49L86 55M48 17L43 11"/><path stroke-width="1.4" transform="translate(1.8 1.5)" d="M63 16Q79 16 81 32Q81 40 76 45M26 68Q10 67 12 54Q14 43 27 45Q29 30 45 31Q59 32 61 46Q75 43 78 55Q79 68 64 68Q45 70 26 68ZM65 9L65 2M82 16L88 10M87 33L96 33M80 49L86 55M48 17L43 11"/><path stroke-width="4.6" d="M28 76L24 87M46 77L42 90M64 76L60 87"/></g></svg><b class="long">Mood check</b></button>
     <button class="tile rand" data-go="rand" style="background:#b98cff"><b>Random <br>shit</b><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M7.5 46.6Q9.7 38.9 12.6 30.5Q17.9 26.4 23.3 20.7Q31.2 17.9 40.1 15.2Q55.2 18.7 68.3 23.3Q78.3 32.3 90.3 40.5Q90.0 47.1 91.9 51.5Q73.5 55.6 56.4 57.2Q50.5 58.8 44.4 62.4Q28.1 59.9 11.8 56.3Q9.6 51.9 7.5 46.6Z"/><path fill="#fff" d="M23.8 71.8Q37.5 73.0 51.4 73.5Q68.8 70.8 87.1 69.0Q85.2 73.8 81.2 78.3Q67.7 84.0 55.2 87.7Q43.9 83.6 29.7 79.8Q25.3 75.2 23.8 71.8Z"/><path fill="#1d1712" d="M24.1 36.9Q26.1 31.5 28.2 25.8Q32.1 27.9 37.8 25.4Q39.2 30.4 42.9 33.7Q42.3 36.2 40.3 43.6Q36.9 43.9 28.9 46.8Q28.8 43.9 24.1 36.9Z"/><g fill="none" stroke="#1d1712" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 46.6Q8.2 40.9 10.5 31.4Q16.9 22.3 21.3 17.2Q30.5 16.1 38.7 13.5Q43.4 14.4 51.4 19.6Q61.5 20.3 67.7 20.9Q73.2 23.3 81.8 26.1Q86.6 33.9 94.3 38.6Q94.8 43.2 95.3 51.9Q92.0 51.3 85.4 54.9Q76.6 52.3 70.2 54.5Q64.3 54.5 56.0 58.5Q50.5 59.9 44.8 65.5Q38.7 62.7 32.7 58.1Q27.8 60.2 22.5 62.7Q16.4 59.9 10.5 57.8Q8.1 50.1 4.8 46.6M20.9 68.2Q27.3 70.7 36.1 74.4Q40.5 71.7 49.6 70.9Q62.2 70.0 69.6 68.2Q78.4 69.7 89.5 66.6Q88.2 70.9 88.4 77.8Q78.0 79.6 72.5 85.2Q62.9 85.8 56.4 89.3Q48.8 86.4 37.4 86.0Q30.1 83.5 25.4 79.9Q25.3 73.0 20.9 68.2M50.5 57.7Q52.7 62.5 55.1 68.2Q57.2 61.1 60.8 56.5Q62.5 62.7 66.0 67.7Q67.7 60.4 71.7 54.8Q75.1 60.6 78.9 66.1Q80.8 61.3 83.5 54.6Q84.9 58.5 87.8 63.2Q88.9 58.3 90.5 55.8M43.5 72.3Q46.2 68.2 50.4 64.3Q54.3 69.6 55.3 72.5Q56.9 69.0 61.3 64.3Q65.4 68.7 66.7 72.8Q68.7 69.1 73.3 63.1Q75.5 68.0 78.1 69.8M52.8 31.7Q57.2 31.3 58.8 28.9Q60.4 34.4 60.7 36.8Q57.0 38.1 53.1 37.3Q52.8 35.8 52.8 31.7M78.3 37.9Q80.9 36.4 85.1 37.5Q86.5 40.3 85.9 43.3Q83.0 43.6 80.8 43.9Q78.5 40.1 78.3 37.9M24.1 36.9Q26.1 31.5 28.2 25.8Q32.1 27.9 37.8 25.4Q39.2 30.4 42.9 33.7Q42.3 36.2 40.3 43.6Q36.9 43.9 28.9 46.8Q28.8 43.9 24.1 36.9"/><path stroke-width="1.3" transform="translate(1.2 1)" d="M4.8 46.6Q8.2 40.9 10.5 31.4Q16.9 22.3 21.3 17.2Q30.5 16.1 38.7 13.5Q43.4 14.4 51.4 19.6Q61.5 20.3 67.7 20.9Q73.2 23.3 81.8 26.1Q86.6 33.9 94.3 38.6Q94.8 43.2 95.3 51.9Q92.0 51.3 85.4 54.9Q76.6 52.3 70.2 54.5Q64.3 54.5 56.0 58.5Q50.5 59.9 44.8 65.5Q38.7 62.7 32.7 58.1Q27.8 60.2 22.5 62.7Q16.4 59.9 10.5 57.8Q8.1 50.1 4.8 46.6M20.9 68.2Q27.3 70.7 36.1 74.4Q40.5 71.7 49.6 70.9Q62.2 70.0 69.6 68.2Q78.4 69.7 89.5 66.6Q88.2 70.9 88.4 77.8Q78.0 79.6 72.5 85.2Q62.9 85.8 56.4 89.3Q48.8 86.4 37.4 86.0Q30.1 83.5 25.4 79.9Q25.3 73.0 20.9 68.2M50.5 57.7Q52.7 62.5 55.1 68.2Q57.2 61.1 60.8 56.5Q62.5 62.7 66.0 67.7Q67.7 60.4 71.7 54.8Q75.1 60.6 78.9 66.1Q80.8 61.3 83.5 54.6Q84.9 58.5 87.8 63.2Q88.9 58.3 90.5 55.8M43.5 72.3Q46.2 68.2 50.4 64.3Q54.3 69.6 55.3 72.5Q56.9 69.0 61.3 64.3Q65.4 68.7 66.7 72.8Q68.7 69.1 73.3 63.1Q75.5 68.0 78.1 69.8M52.8 31.7Q57.2 31.3 58.8 28.9Q60.4 34.4 60.7 36.8Q57.0 38.1 53.1 37.3Q52.8 35.8 52.8 31.7M78.3 37.9Q80.9 36.4 85.1 37.5Q86.5 40.3 85.9 43.3Q83.0 43.6 80.8 43.9Q78.5 40.1 78.3 37.9M24.1 36.9Q26.1 31.5 28.2 25.8Q32.1 27.9 37.8 25.4Q39.2 30.4 42.9 33.7Q42.3 36.2 40.3 43.6Q36.9 43.9 28.9 46.8Q28.8 43.9 24.1 36.9"/></g><circle cx="36" cy="33" r="2.2" fill="#fff"/></svg></button>
   </div>
 </section>
@@ -655,6 +667,15 @@ h2{font-size:36px;line-height:1}
   <div class="crocwrap"><div class="croc" data-croc></div></div>
 </section>
 
+<section class="s" id="mood">
+  <header class="top"><button class="back" data-go="play">← Back</button></header>
+  <h2 id="mh">How much?</h2>
+  <p class="sub" id="msub">Drag the colour up. No right answer.</p>
+  <canvas id="mc" aria-label="Drag up or down to set how much" tabindex="0"></canvas>
+  <div id="mshots" hidden></div>
+  <div id="mbar"><button class="btn" id="mnext">Next</button><button class="btn" id="mmix" hidden>Mix</button><button class="btn" id="msave" hidden>Save</button></div>
+</section>
+
 <section class="s" id="account">
   <header class="top"><button class="back" data-go="play">← Back</button></header>
   <h1>Your account</h1>
@@ -669,7 +690,8 @@ h2{font-size:36px;line-height:1}
   <a data-go="play">Playground</a>
   <a data-go="about">About the app</a>
   <a data-go="account">Your account</a>
-  <div class="moodrow"><p class="hand">Pick your mood</p><button class="tg" id="tsound">Sounds on</button><button class="tg" id="tmusic">Music off</button></div>
+  <div class="moodrow"><button class="tg" id="tsound">Sounds on</button><button class="tg" id="tmusic">Music off</button></div>
+  <p class="hand" id="pick">Pick your mood</p>
   <div class="row" id="themes"></div>
 </div>
 <button id="menubtn" aria-label="Menu" hidden>☰</button>
@@ -723,7 +745,7 @@ const sfx={
 const buzz=ms=>{if(soundOn)navigator.vibrate?.(Math.min(22,ms))};
 let music=null,musicOn=store.get('music',false),musicMissing=false;
 function paintToggles(){const a=$('#tsound'),b=$('#tmusic');a.textContent='Sounds '+(soundOn?'on':'off');a.classList.toggle('on',soundOn);b.textContent=musicMissing?'Music soon':'Music '+(musicOn?'on':'off');b.classList.toggle('on',musicOn&&!musicMissing)}
-function playMusic(){if(!musicOn||musicMissing)return;if(!music){music=new Audio('music.mp3');music.loop=true;music.volume=.22;music.onerror=()=>{musicMissing=true;paintToggles()}}music.play().catch(()=>{})}
+function playMusic(){if(!musicOn||musicMissing)return;if(!music){music=new Audio('music-soft.mp3');music.loop=true;music.volume=.25;music.onerror=()=>{musicMissing=true;paintToggles()}}music.play().catch(()=>{})}
 $('#tsound').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);paintToggles();sfx.pop()};
 $('#tmusic').onclick=()=>{musicOn=!musicOn;store.set('music',musicOn);if(musicOn)playMusic();else music?.pause();paintToggles()};
 addEventListener('pointerdown',()=>playMusic(),{once:true});
@@ -737,6 +759,7 @@ function go(id){requestAnimationFrame(()=>fitCroc());
   if(id==='faces')drawFaces();
   if(id==='games')setTimeout(()=>play(game),0);
   if(id==='sketch')sizePad();
+  if(id==='mood')setTimeout(moodStart,30);
   if(id==='timer')setTimeout(()=>pick(mins,false),0);
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
@@ -820,6 +843,99 @@ mix.onclick=()=>{if(mix.classList.contains('made'))setInk(any.value,mix)};
 $('#inks').append(mix);
 $('#undo').onclick=()=>{const u=undos.pop();if(u)px.putImageData(u,0,0)};
 $('#wipe').onclick=()=>{undos.push(px.getImageData(0,0,pad.width,pad.height));px.clearRect(0,0,pad.width,pad.height)};
+
+
+/* mood check: pull each colour as high as it feels, then mix pictures out of your own palette */
+const MOODS=[['Overwhelmed','#e8202a','#ffc52e'],['Stuck','#5b4bd6','#8fb4ff'],['Restless','#ff2e88','#ffb02e'],['Flat','#6f7f86','#cfd6c8'],['Hopeful','#12955a','#d4f25a']];
+const KINDS=['hills','sunset','shapes','cutouts','fields','rings'];
+const mc=$('#mc');let mx=mc.getContext('2d'),step=0,levels=[],shots=[],shot=null,queue9=[],mraf=0,held=false;
+const amount=v=>v<.08?'not today':v<.35?'a little':v<.65?'quite a bit':v<.9?'a lot':'all of me';
+const picked=()=>MOODS.map((m,i)=>({name:m[0],a:m[1],b:m[2],v:levels[i]||0,i})).filter(m=>m.v>=.08).sort((p,q)=>q.v-p.v);
+function moodStart(){step=0;levels=MOODS.map(()=>0);shots=[];shot=null;queue9=[];$('#mshots').textContent='';moodUI();cancelAnimationFrame(mraf);mraf=requestAnimationFrame(moodFrame)}
+function moodUI(){const done=step>=MOODS.length;
+  $('#mh').textContent=done?'Your weather today':MOODS[step][0]+'?';
+  $('#msub').textContent=done?'Not a score. Mix until one feels like you.':`Drag the colour up. ${step+1} of ${MOODS.length}`;
+  $('#mshots').hidden=$('#mmix').hidden=!done;$('#msave').hidden=!(done&&dl);$('#mnext').textContent=done?'Start over':step===MOODS.length-1?'Make my picture':'Next'}
+function setLevel(e){const r=mc.getBoundingClientRect(),v=Math.max(0,Math.min(1,1-(e.clientY-r.top-20)/(r.height-40)));
+  if(Math.floor(v*10)!==Math.floor(levels[step]*10)){buzz(8);sfx.tick()}levels[step]=v}
+mc.onpointerdown=e=>{if(step>=MOODS.length)return;held=true;mc.setPointerCapture(e.pointerId);setLevel(e)};
+mc.onpointermove=e=>{if(held)setLevel(e)};
+mc.onpointerup=mc.onpointercancel=()=>held=false;
+mc.onkeydown=e=>{const d={ArrowUp:.1,ArrowDown:-.1}[e.key];if(d&&step<MOODS.length){e.preventDefault();levels[step]=Math.max(0,Math.min(1,levels[step]+d))}};
+$('#mnext').onclick=()=>{if(step>=MOODS.length)return moodStart();step++;sfx.pop();moodUI();if(step>=MOODS.length)requestAnimationFrame(()=>remix())};
+$('#mmix').onclick=()=>{sfx.pop();buzz(12);remix()};
+$('#msave').onclick=()=>mc.toBlob(b=>dl.save({filename:`takeasy-mood-${Date.now()}.png`,data:b}).then(()=>$('#msub').textContent='Saved.').catch(()=>$('#msub').textContent="That didn't save."),'image/png');
+function remix(){
+  if(!queue9.length)queue9=shots.length?[...KINDS].sort(()=>Math.random()-.5):['fields','rings','cutouts','shapes','sunset','hills'];
+  shot={kind:queue9.pop(),seed:Math.random()*1e9|0};shots.push(shot);if(shots.length>6)shots.shift();thumbs()}
+function thumbs(){const box=$('#mshots');box.textContent='';
+  requestAnimationFrame(()=>shots.forEach((s,i)=>{const b=document.createElement('button');b.ariaLabel='Picture '+(i+1);b.classList.toggle('on',s===shot);
+    if(!s.thumb){const c=document.createElement('canvas'),main=mx,w=mc.clientWidth,h=mc.clientHeight;c.width=w/3;c.height=h/3;mx=c.getContext('2d');mx.scale(1/3,1/3);picture(s,w,h);mx=main;s.thumb=c.toDataURL()}
+    b.style.backgroundImage=`url(${s.thumb})`;b.onclick=()=>{shot=s;sfx.tick();thumbs()};box.append(b)}))}
+const F9=n=>`900 ${n}px 'Londrina Solid',cursive`,RS=n=>`${n}px 'Rock Salt',cursive`;
+function wobble(cx,cy,r,t,seed,amp=.05){mx.beginPath();for(let i=0;i<=60;i++){const a=i/60*6.2832,k=1+Math.sin(a*3+t+seed)*amp+Math.sin(a*5-t*.7+seed*2)*amp*.6;mx[i?'lineTo':'moveTo'](cx+Math.cos(a)*r*k,cy+Math.sin(a)*r*k)}mx.closePath()}
+const stroke9=(w=3)=>{mx.lineWidth=w;mx.strokeStyle='#1d1712';mx.lineJoin=mx.lineCap='round';mx.stroke()};
+const grad=(y0,y1,a,b)=>{const g=mx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+function moodFrame(ms){
+  if(cur!=='mood')return;
+  mraf=requestAnimationFrame(moodFrame);
+  const d=devicePixelRatio||1,w=mc.clientWidth,h=mc.clientHeight;if(!w)return;
+  if(mc.width!==Math.round(w*d)||mc.height!==Math.round(h*d)){mc.width=Math.round(w*d);mc.height=Math.round(h*d)}
+  mx.setTransform(d,0,0,d,0,0);
+  if(step<MOODS.length)pour(w,h,ms/600);else if(shot)picture(shot,w,h)}
+function pour(w,h,t){
+  mx.fillStyle='#fff8e8';mx.fillRect(0,0,w,h);mx.textAlign='center';mx.textBaseline='middle';
+  const [,a,b]=MOODS[step],v=levels[step],top=h-20-v*(h-40);
+  const surf=x=>top+(v>.01?Math.sin(x/34+t*2)*(held?9:5)+Math.sin(x/19-t*3)*3:0);
+  mx.beginPath();mx.moveTo(0,h);for(let x=0;x<=w+6;x+=6)mx.lineTo(x,surf(x));mx.lineTo(w,h);mx.closePath();mx.fillStyle=grad(top,h,b,a);mx.fill();stroke9();
+  mx.setLineDash([2,9]);for(let i=1;i<4;i++){mx.beginPath();const y=h-20-i/4*(h-40);mx.moveTo(14,y);mx.lineTo(38,y);stroke9(2.5)}mx.setLineDash([]);
+  mx.lineWidth=6;mx.strokeStyle='#fff8e8';mx.fillStyle='#1d1712';mx.font=F9(52);mx.strokeText(amount(v),w/2,h*.45);mx.fillText(amount(v),w/2,h*.45);
+  if(v<.02){mx.font=RS(17);mx.fillText('pull me up  ↑',w/2,h*.45+56)}}
+function caption(list,w,h){
+  const low=s=>s.toLowerCase();
+  const line=!list.length?'Nothing much. Also fine.':list.length===1?`Mostly ${low(list[0].name)}.`:`Mostly ${low(list[0].name)}, some ${low(list[1].name)}.`;
+  mx.fillStyle='#fff8e8';mx.fillRect(0,h-64,w,64);mx.beginPath();mx.moveTo(0,h-64);mx.lineTo(w,h-64);stroke9();
+  mx.textAlign='center';mx.textBaseline='middle';mx.fillStyle='#1d1712';mx.font=F9(Math.min(27,w/13));mx.fillText(line,w/2,h-42,w-24);mx.font=RS(11);mx.fillText('takeasy  ·  '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long'}),w/2,h-17)}
+function picture(s,w,h){
+  const list=picked(),H=h-64;let n=s.seed;
+  const rnd=()=>{n=(n+0x6D2B79F5)|0;let q=Math.imul(n^n>>>15,1|n);q=(q+Math.imul(q^q>>>7,61|q))^q;return((q^q>>>14)>>>0)/4294967296};
+  const pal=list.length?list:[{a:'#cfd6c8',b:'#fff8e8',v:.5},{a:'#8fb4ff',b:'#dce8ff',v:.3}];
+  const total=pal.reduce((t,m)=>t+m.v,0);
+  const mood=()=>{let r=rnd()*total;for(const m of pal)if((r-=m.v)<0)return m;return pal[0]};
+  const col=()=>{const m=mood();return rnd()<.6?m.a:m.b};
+  mx.save();mx.beginPath();mx.rect(0,0,w,h);mx.clip();mx.fillStyle='#fff8e8';mx.fillRect(0,0,w,h);
+  if(s.kind==='hills'){
+    mx.fillStyle=grad(0,H,pal[0].b,'#fff8e8');mx.fillRect(0,0,w,H);
+    wobble(w*(.2+rnd()*.6),H*(.14+rnd()*.14),28+pal[0].v*30,0,rnd()*9);mx.fillStyle=pal[0].a;mx.fill();stroke9();
+    const layers=[...pal].reverse();while(layers.length<4)layers.unshift(mood());
+    layers.forEach((m,k)=>{const base=H*(.44+k*(.5/layers.length)),amp=20+m.v*H*.24,off=rnd()*900,f=w/(4.5+rnd()*4);
+      const y=x=>base-(.5+.5*Math.sin((x+off)/f))*amp+Math.sin((x+off)/23)*3;
+      mx.beginPath();mx.moveTo(-5,h);for(let x=-5;x<=w+10;x+=7)mx.lineTo(x,y(x));mx.lineTo(w+5,h);mx.closePath();mx.fillStyle=grad(base-amp,H,m.a,m.b);mx.fill();stroke9()})}
+  else if(s.kind==='sunset'){
+    const sea=H*(.56+rnd()*.14),cx=w*(.3+rnd()*.4);mx.fillStyle=grad(0,sea,pal[0].a,pal[0].b);mx.fillRect(0,0,w,sea);
+    for(let i=4;i>0;i--){const m=mood();mx.beginPath();mx.arc(cx,sea,i*(w*.09+pal[0].v*9),Math.PI,0);mx.fillStyle=i%2?m.a:m.b;mx.fill();stroke9()}
+    let y=sea,i=0;while(y<H){const m=i<pal.length?pal[i]:mood(),bh=14+m.v*H*.1,ph=rnd()*9;mx.beginPath();mx.moveTo(-5,y);for(let x=-5;x<=w+10;x+=8)mx.lineTo(x,y+Math.sin(x/(18+i*3)+ph)*4);mx.lineTo(w+5,h);mx.lineTo(-5,h);mx.closePath();mx.fillStyle=i%2?m.b:m.a;mx.fill();stroke9();y+=bh;i++}}
+  else if(s.kind==='shapes'){
+    const cols=3+(rnd()<.5?1:0),c=w/cols,rows=Math.ceil(H/c);
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const bg=col();let fg=col();for(let k=0;k<6&&fg===bg;k++)fg=col();if(fg===bg)fg='#fff8e8';
+      mx.save();mx.translate(i*c+c/2,j*c+c/2);mx.rotate((rnd()*4|0)*Math.PI/2);mx.fillStyle=bg;mx.fillRect(-c/2,-c/2,c,c);mx.lineWidth=2.5;mx.strokeStyle='#1d1712';mx.strokeRect(-c/2,-c/2,c,c);
+      const k=rnd()*4|0;mx.beginPath();if(k===0){mx.moveTo(-c/2,-c/2);mx.arc(-c/2,-c/2,c,0,Math.PI/2)}else if(k===1)mx.arc(0,c/2,c/2,Math.PI,0);else if(k===2){mx.moveTo(-c/2,c/2);mx.lineTo(c/2,c/2);mx.lineTo(c/2,-c/2)}else mx.arc(0,0,c*.34,0,7);mx.closePath();mx.fillStyle=fg;mx.fill();stroke9(2.5);mx.restore()}}
+  else if(s.kind==='cutouts'){
+    mx.fillStyle=rnd()<.5?'#fff8e8':pal[pal.length-1].b;mx.fillRect(0,0,w,H);
+    for(let i=0;i<13;i++){const m=i<pal.length?pal[i]:mood(),x=rnd()*w,y=rnd()*H,r=16+rnd()*40+m.v*34,type=rnd();mx.save();mx.translate(x,y);mx.rotate(rnd()*6.28);mx.fillStyle=rnd()<.6?m.a:m.b;
+      if(type<.45){wobble(0,0,r*.8,0,rnd()*9,.16)}else if(type<.75){mx.beginPath();const p=4+(rnd()*3|0);for(let k=0;k<=p*2;k++){const a=k/(p*2)*6.283,q=k%2?r*.42:r;mx[k?'quadraticCurveTo':'moveTo'](...(k?[Math.cos(a-.2)*q,Math.sin(a-.2)*q,Math.cos(a)*q,Math.sin(a)*q]:[q,0]))}mx.closePath()}
+      else{mx.beginPath();mx.moveTo(-r,0);mx.quadraticCurveTo(0,-r*.8,r,0);mx.quadraticCurveTo(0,r*.8,-r,0);mx.closePath()}
+      mx.fill();stroke9(2.5);mx.restore()}}
+  else if(s.kind==='fields'){
+    mx.fillStyle=pal[0].a;mx.fillRect(0,0,w,H);const rows=[...pal].slice(0,4);while(rows.length<3)rows.push(mood());rows.sort(()=>rnd()-.5);
+    const sum=rows.reduce((t,m)=>t+m.v+.25,0);let y=14;
+    rows.forEach(m=>{const bh=(H-28)*(m.v+.25)/sum,inset=14+rnd()*14,c=rnd()<.5?m.a:m.b;mx.shadowColor=c;mx.shadowBlur=26;mx.fillStyle=c;for(let k=0;k<2;k++)mx.fillRect(inset,y+6,w-inset*2,bh-12);mx.shadowBlur=0;
+      for(let k=0;k<70;k++){mx.globalAlpha=.07;mx.fillStyle=rnd()<.5?m.b:'#fff';mx.fillRect(inset+rnd()*(w-inset*2-70),y+8+rnd()*Math.max(1,bh-22),30+rnd()*50,3+rnd()*6)}mx.globalAlpha=1;y+=bh})}
+  else{
+    const cx=w*(rnd()<.5?.12+rnd()*.2:.68+rnd()*.2),cy=H*(.55+rnd()*.4),far=Math.hypot(Math.max(cx,w-cx),Math.max(cy,H-cy));const widths=[];let r=0;
+    while(r<far*1.1){const m=widths.length<pal.length?pal[widths.length]:mood();const bw=16+m.v*34+rnd()*10;r+=bw;widths.push([r,rnd()<.5?m.a:m.b])}
+    const ph=rnd()*9;widths.reverse().forEach(([q,c])=>{wobble(cx,cy,q,0,ph+q/90,.035);mx.fillStyle=c;mx.fill();stroke9()})}
+  caption(list,w,h);mx.restore()}
 
 /* messy piles */
 const loose=a=>a.map(f=>typeof f==='string'?{src:f,x:Math.random(),y:Math.random(),r:Math.random()*30-15}:f);
