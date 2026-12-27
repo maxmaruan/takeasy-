@@ -398,6 +398,9 @@ h2{font-size:36px;line-height:1}
 /* score sits right on top of the board */
 #games .screen{flex-direction:column;justify-content:center;align-items:center;gap:6px}
 #games #game{flex:0 1 auto;min-height:0;width:100%;height:auto;aspect-ratio:200/320}
+/* full-width headline on the second screen */
+#app #how{padding-left:16px;padding-right:16px}
+#app #how h1{line-height:.98;flex:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -549,6 +552,8 @@ function toggleMenu(open){const o=$('#menu').classList.toggle('on',open);$('#scr
 function fitCroc(){
   const flow=$('#how .flow'),lead=$('#how .lead'),path=$('#how .croc .bg path'),svg=$('#how .croc svg');
   if(cur!=='how'||!flow||!flow.clientHeight||!path)return;
+  const h=$('#how h1');h.style.width='max-content';h.style.fontSize='100px';
+  const room=$('#how').clientWidth-32,size=99*room/h.getBoundingClientRect().width;h.style.fontSize=size+'px';h.style.width='';
   svg.setAttribute('viewBox','-190 -200 3800 3650');svg.setAttribute('preserveAspectRatio','xMidYMid meet');
   const vb=svg.viewBox.baseVal,ratio=vb.height/vb.width,W=flow.clientWidth,H=flow.clientHeight;
   const rows=48,left=Array(rows).fill(1),len=path.getTotalLength();
