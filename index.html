@@ -703,6 +703,7 @@ const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('te-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('te-'+k,JSON.stringify(v));return true}catch{return false}}};
 $$('[data-logo]').forEach(e=>e.append($('#logo').content.cloneNode(true)));
 $$('[data-croc]').forEach(e=>e.append($('#croc').content.cloneNode(true)));
+$('#about [data-croc] svg').setAttribute('preserveAspectRatio','xMinYMax meet');
 let cur='pre',deadline=0,mins=10;
 
 /* quiet synth sounds, a light buzz, and an optional music file (music.mp3 next to the page) */
