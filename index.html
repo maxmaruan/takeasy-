@@ -627,9 +627,9 @@ h2{font-size:36px;line-height:1}
 </section>
 
 <section class="s" id="smash">
-  <header class="top"><button class="back" data-go="play">← Back</button><h2>Bad thoughts</h2><p class="sub">Tap one to smash it.</p></header>
+  <header class="top"><button class="back" data-go="play">← Back</button><h2>Bad thoughts</h2><p class="sub">Some examples to practise on. Tap to smash, or add your own.</p></header>
   <div id="stage"></div>
-  <form id="bf" class="row nowrap"><input id="bt" placeholder="I'm…" aria-label="Your own thought" autocomplete="off"><button class="btn sm w">Add</button></form>
+  <form id="bf" class="row nowrap"><input id="bt" placeholder="My brain says…" aria-label="Your own thought" autocomplete="off"><button class="btn sm w">Add</button></form>
 </section>
 
 <section class="s" id="games">
@@ -948,7 +948,7 @@ window.claude?.use?.('dictation').then(d=>{if(!d)return;dict=d;const m=$('#mic')
 $('#all').onclick=()=>!$('#pile .card')?deal():$$('#pile .card').forEach((c,i)=>setTimeout(()=>drop(c,'burn'),i*450));
 
 /* smash: one thought at a time, the blast fills the screen */
-const nasty=["I'm so lazy","Why can't I just do it?","I'm not enough","I always mess things up","Everyone else has it together","I'm too much","I'll never finish this","I should've done it already","What's wrong with me?","I wasted the whole day","I talk too much","I'm a disappointment"].sort(()=>Math.random()-.5);
+const nasty=["I'm not enough","Everyone on Instagram is doing better","I forgot her birthday. Again.","Slept through yoga. Life is ruined.","Another startup? Seriously?","Huberman would be so disappointed","Cookies are not dinner","Just one more reel","I bought a planner. Day two.","I'll start on Monday"].sort(()=>Math.random()-.5);
 let queue=[];
 function fx(text,x,y,css){const s=document.createElement('div');s.className='shard';s.textContent=text;s.style.cssText=css;s.style.left=x+'px';s.style.top=y+'px';document.body.append(s);return s}
 function fly(s,dx,dy,spin,scale,ms){s.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) rotate(${spin}deg) scale(${scale})`,opacity:0}],{duration:ms,easing:'cubic-bezier(.1,.7,.3,1)',fill:'forwards'}).onfinish=()=>s.remove()}
