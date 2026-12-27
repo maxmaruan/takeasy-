@@ -542,6 +542,7 @@ h2{font-size:36px;line-height:1}
 #air.done #home{width:min(86%,340px)}
 #closed{z-index:70;background:#1d1712}
 #play .tile.rand .ic{width:66px;height:66px;margin:-6px 0}
+#menubtn svg path{stroke-width:4.4}
 </style>
 </head>
 <body>
@@ -733,7 +734,7 @@ function go(id){requestAnimationFrame(()=>fitCroc());
   if(id==='timer')setTimeout(()=>pick(mins,false),0);
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
-const BARS='<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"><path d="M7 11Q18 8 33 10M8 21Q22 23 32 19M7 30Q19 28 33 31"/></g></svg>',CROSS='<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"><path d="M10 9Q22 20 31 31M31 10Q18 19 9 31"/></g></svg>';$('#menubtn').innerHTML=BARS;
+const BARS='<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"><path d="M8 11.4Q19 9.8 32 10.8M8.4 20.4Q21 21.2 31.6 19.8M8 29.8Q20 28.8 32 29.8"/></g></svg>',CROSS='<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"><path d="M10 9Q22 20 31 31M31 10Q18 19 9 31"/></g></svg>';$('#menubtn').innerHTML=BARS;
 function toggleMenu(open){const o=$('#menu').classList.toggle('on',open);$('#scrim').classList.toggle('on',o);$('#menubtn').innerHTML=o?CROSS:BARS}
 // the headline spans the full width; the list shrinks if the screen is short
 function fitCroc(){
