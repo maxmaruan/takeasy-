@@ -562,6 +562,12 @@ h2{font-size:36px;line-height:1}
 #mbar[hidden],#mbar .btn[hidden]{display:none}
 #how .nos li,#how .free{font-size:calc(19px * var(--k,1));line-height:1.55}
 #how .nos{margin-top:auto}#how .free{margin-bottom:auto}#how .sp{display:none}
+/* one spot for the main button on every screen: 18px from the bottom, 64px tall; onboarding screens only */
+#app #intro,#app #how,#app #timer{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+#app #intro>.btn,#app #how>.btn,#app #start{height:64px;flex:none}
+#app #intro>.btn,#app #how>.btn{margin-inline:4px}
+#app #timer .sp{display:none}#app #timer .wheelbox{margin:auto 0}
+@media (max-height:640px){#app #timer h1{font-size:40px}#app #timer .wheelbox{height:180px}#app #timer #wheel{padding:60px 0}#app #timer .band{top:58px}#app #timer .wheelbox:after{top:75px}}
 </style>
 </head>
 <body>
