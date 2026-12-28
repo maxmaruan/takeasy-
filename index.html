@@ -1536,7 +1536,7 @@ function penguins(){
   pads([],'Drag to move, tap to jump.');
   const HOR=100,NEAR=262,MID=135,LO=32,HI=238,AIR=640;
   let x=MID,tx=MID,list=[],speed=0,miss=0,hug=0,hugX=MID,side=1,made=0,last=performance.now(),dist=0,jumpAt=-9999,attack=null,fallAt=0,from=null;
-  const base=lv(2.4,3.2,4),top=lv(3.5,4.6,5.8);
+  const base=lv(2.1,3,3.9),top=lv(3.1,4.4,5.7);
   const flakes=Array.from({length:60},()=>({x:Math.random()*270,y:Math.random()*320,r:.7+Math.random()*2,v:.4+Math.random()}));
   const at=(wx,z)=>[MID+wx*(.45+.55/z),HOR+(NEAR-HOR)/z,.12+.88/z];
   const clamp=v=>Math.max(LO-MID,Math.min(HI-MID,v));
@@ -1551,8 +1551,8 @@ function penguins(){
     if(r<bear+crack+fish)return add('fish',friendAt());
     const w=friendAt();add('friend',w);if(Math.random()<lv(.25,.45,.6))add('friend',-w*(.5+Math.random()*.5),{z:7+base*.34})};
   spawn();
-  gc.onpointerdown=e=>{gc.setPointerCapture(e.pointerId);from={x:e.clientX,t:tx,far:0,at:performance.now()}};
-  gc.onpointermove=e=>{if(!from)return;const r=gc.getBoundingClientRect(),k=Math.min(r.width/270,r.height/320),d=e.clientX-from.x;from.far=Math.max(from.far,Math.abs(d));tx=Math.max(LO,Math.min(HI,from.t+d/k*1.35))};
+  gc.onpointerdown=e=>{gc.setPointerCapture(e.pointerId);from={x:e.clientX,last:e.clientX,far:0,at:performance.now()}};
+  gc.onpointermove=e=>{if(!from)return;const r=gc.getBoundingClientRect(),k=Math.min(r.width/270,r.height/320),d=e.clientX-from.last;from.last=e.clientX;from.far=Math.max(from.far,Math.abs(e.clientX-from.x));tx=Math.max(LO,Math.min(HI,tx+d/k*1.6))};
   gc.onpointerup=()=>{if(from&&from.far<9&&performance.now()-from.at<320)jump();from=null};gc.onpointercancel=()=>from=null;
   key=k=>{if(k<2)tx=Math.max(LO,Math.min(HI,tx+(k?52:-52)));else jump()};
   /* drawing */
@@ -1602,21 +1602,21 @@ function penguins(){
     if(a>.12&&a<.8)word('ROAR!',MID,50,36+Math.sin(a*40)*3,'#fff',-.07);if(shut>=1)word('CHOMP!',MID,56,48,YEL,.06)};
   const lose=(text,color,c)=>{miss++;sfx.down();shake=13;buzz(18);burst(x,NEAR-10,[c,'#fff'],24,4);pop(text,x,192,color);if(miss>=3)end('Brr!')};
   const meet=(p,t)=>{const[px]=at(p.wx,1),near=Math.abs(px-x),up=height(t);
-    if(p.kind==='friend'){if(near<lv(34,29,25)&&up<22){p.gone=true;pts++;hug=t+lv(560,440,340);hugX=Math.max(48,Math.min(222,(x+px)/2));tx=hugX;x=hugX;from=null;sfx.chime();buzz(14);pop(['hug!','up you go!','saved!','thanks!'][Math.random()*4|0],hugX,168,GRN);burst(hugX,225,[PNK,YEL,RED],14,3)}
+    if(p.kind==='friend'){if(near<lv(34,29,25)&&up<22){p.gone=true;pts++;hug=t+lv(560,440,340);hugX=Math.max(48,Math.min(222,(x+px)/2));tx=hugX;x=hugX;sfx.chime();buzz(14);pop(['hug!','up you go!','saved!','thanks!'][Math.random()*4|0],hugX,168,GRN);burst(hugX,225,[PNK,YEL,RED],14,3)}
       else{miss++;sfx.soft();shake=6;if(miss>=3)end('Brr!')}}
     else if(p.kind==='fish'){if(near<32){p.gone=true;sfx.pop();buzz(10);burst(x,NEAR-20-up,[PNK,'#fff'],14,3);if(miss){miss--;pop('+1 heart',x,188,PNK)}else{pts++;pop('yum!',x,188,PNK)}}}
     else if(p.kind==='crack'){if(near<p.hw-8&&up<12){fallAt=t;p.gone=true;list.push(p);p.gone=false;lose('crack!',BLU,'#8fb4ff')}}
-    else if(near<lv(44,48,52)){p.gone=true;attack={at:t,px};shake=8;sfx.boom();buzz(22);setTimeout(()=>{if(attack&&game==='Penguins'){sfx.boom();shake=18;burst(MID,190,[INK,'#fff',RED],40,6)}},820);setTimeout(()=>{if(attack&&game==='Penguins'&&cur==='games')end('Chomped!')},1500)}};
+    else if(near<lv(36,43,50)){p.gone=true;attack={at:t,px};shake=8;sfx.boom();buzz(22);setTimeout(()=>{if(attack&&game==='Penguins'){sfx.boom();shake=18;burst(MID,190,[INK,'#fff',RED],40,6)}},820);setTimeout(()=>{if(attack&&game==='Penguins'&&cur==='games')end('Chomped!')},1500)}};
   scene=t=>{
     const dt=Math.min(.05,(t-last)/1000);last=t;
     const running=!over&&!attack&&t>hug;
-    if(!over&&!attack){const m=10;x+=Math.max(-m,Math.min(m,(tx-x)*.32))}
+    if(!over&&!attack){const m=16;x+=Math.max(-m,Math.min(m,(tx-x)*.5))}
     if(running){speed=Math.min(top,base+pts*lv(.04,.05,.06));dist+=speed*dt;
       for(const p of list){p.z-=speed*dt;
         if(p.kind==='bear'&&p.z>1.9){p.wx=clamp(p.wx+p.dir*dt*lv(30,50,72));if(p.wx<=LO-MID||p.wx>=HI-MID)p.dir=-p.dir}
         if(!p.done&&p.z<=1.04){p.done=true;meet(p,t)}}
       list=list.filter((p,i)=>!p.gone&&p.z>.55&&list.indexOf(p)===i);
-      const newest=Math.max(0,...list.map(p=>p.z));if(newest<7-speed*lv(.82,.66,.54))spawn()}
+      const newest=Math.max(0,...list.map(p=>p.z));if(newest<7-speed*lv(.98,.72,.56))spawn()}
     // polar sky and far ice
     gx.fillStyle=gx.createLinearGradient(0,0,0,HOR);gx.fillStyle.addColorStop(0,'#8fb4ff');gx.fillStyle.addColorStop(1,'#e8f3ff');gx.fillRect(0,0,270,HOR);
     oval(222,38,14,14,'#fff3bf',2,600);
