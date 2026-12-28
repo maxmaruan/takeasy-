@@ -578,6 +578,7 @@ h2{font-size:36px;line-height:1}
 #levels{display:flex;gap:6px;justify-content:center;flex:none}#levels[hidden]{display:none}
 #levels button{font:900 15px 'Londrina Solid',cursive;color:var(--ink);background:none;border:2px solid var(--ink);border-radius:14px;padding:3px 12px;cursor:pointer}
 #levels button.on{background:#ffc52e;color:#1d1712;border-color:#1d1712}
+#app #games.wide{padding-inline:2px}#app #games.wide .gtop{padding-inline:6px}
 </style>
 </head>
 <body>
@@ -1509,66 +1510,80 @@ function crocrun(){
 }
 /* penguin rescue: slide across the ice and put fallen friends back on their feet */
 function penguins(){
-  pads([],level?'Pick friends up. Dodge the holes.':'Drag to slide. Pick your friends up.');
-  const HOR=104,NEAR=270,MID=125,EDGE=222;let x=MID,tx=MID,list=[],speed=lv(1.35,1.9,2.5),miss=0,hug=0,hugX=100,last=performance.now(),dist=0;
-  const flakes=Array.from({length:34},()=>({x:Math.random()*250,y:Math.random()*320,r:.8+Math.random()*1.8,v:.3+Math.random()*.7}));
-  const at=(wx,z)=>[MID+wx/z,HOR+(NEAR-HOR)/z,1/z];
-  const spawn=()=>list.push({wx:Math.random()*194-97,z:7,p:Math.random()*9,done:false,hole:list.length>0&&Math.random()<lv(0,.32,.45)});spawn();
-  const slide=e=>{const r=gc.getBoundingClientRect();const k=Math.min(r.width/250,r.height/320);tx=Math.max(28,Math.min(EDGE,(e.clientX-r.left-(r.width-250*k)/2)/k))};
+  pads([],'Save friends. Dodge bears. Fish heal.');
+  const HOR=96,NEAR=266,MID=135,LO=34,HI=236;
+  let x=MID,tx=MID,list=[],speed=lv(1.4,1.9,2.4),miss=0,hug=0,hugX=MID,side=1,made=0,last=performance.now(),dist=0;
+  const flakes=Array.from({length:36},()=>({x:Math.random()*270,y:Math.random()*320,r:.8+Math.random()*1.8,v:.3+Math.random()*.7}));
+  // a gentle perspective: things far away stay spread out instead of bunching in the middle
+  const at=(wx,z)=>[MID+wx*(.5+.5/z),HOR+(NEAR-HOR)/z,.12+.88/z];
+  const clamp=v=>Math.max(LO-MID,Math.min(HI-MID,v));
+  const spawn=()=>{const r=Math.random(),bear=lv(.14,.2,.25),hole=lv(0,.16,.22),fish=miss?.18:.07;
+    const kind=made++<2?'friend':r<bear?'bear':r<bear+hole?'hole':r<bear+hole+fish?'fish':'friend';
+    let wx;if(kind==='friend'||kind==='fish'){side=-side;if(Math.random()<.15)side=-side;wx=side*(48+Math.random()*60)}
+    else wx=clamp(x-MID+(Math.random()*40-20));
+    list.push({kind,wx,z:7,p:Math.random()*9,done:false,dir:Math.random()<.5?-1:1})};
+  spawn();
+  const slide=e=>{const r=gc.getBoundingClientRect(),k=Math.min(r.width/270,r.height/320);tx=Math.max(LO,Math.min(HI,MID+((e.clientX-r.left-r.width/2)/k)*1.15))};
   gc.onpointerdown=e=>{gc.setPointerCapture(e.pointerId);slide(e)};gc.onpointermove=slide;
-  key=k=>{if(k<2)tx=Math.max(28,Math.min(EDGE,tx+(k?40:-40)))};
-  const hole=()=>{oval(0,0,34,13,'#8fb4ff',2.4,710,12);oval(0,2,24,8,'#1b3a8f',0,711);blob([[-34,0],[-46,-6]],null,1.8,712,false);blob([[32,4],[47,8]],null,1.8,713,false)};
+  key=k=>{if(k<2)tx=Math.max(LO,Math.min(HI,tx+(k?54:-54)))};
   const beak=(y,w)=>blob([[-w,y],[0,y-3],[w,y],[0,y+w*.9]],RED,1.6,611);
   const feet=(y,dx,a=0)=>{for(const d of[-1,1])blob([[d*dx-7,y+a*d],[d*dx,y-5+a*d],[d*dx+7,y+a*d],[d*dx,y+3+a*d]],RED,1.8,620+d)};
-  // lying on its back, flapping
   const fallen=(p,t)=>{const w=Math.sin(t/120+p.p);
-    blob([[18,-14],[30,-30+w*5],[40,-20+w*4],[26,-6]],INK,1.8,630);
-    oval(0,-13,30,15,INK,2.4,631,12);oval(3,-17,21,9,'#fff',1.4,632);
-    blob([[-8,-24],[2,-38-w*6],[10,-25]],INK,1.8,633);
-    oval(-31,-18,13,12,INK,2.4,634);oval(-33,-20,8,7,'#fff',1.2,635);eye(-36,-22,3,0,-1);eye(-28,-23,3,0,-1);blob([[-37,-15],[-46,-12+w],[-35,-10]],RED,1.6,636);
+    blob([[18,-14],[30,-30+w*5],[40,-20+w*4],[26,-6]],INK,1.8,630);oval(0,-13,30,15,INK,2.4,631,12);oval(3,-17,21,9,'#fff',1.4,632);
+    blob([[-8,-24],[2,-38-w*6],[10,-25]],INK,1.8,633);oval(-31,-18,13,12,INK,2.4,634);oval(-33,-20,8,7,'#fff',1.2,635);eye(-36,-22,3,0,-1);eye(-28,-23,3,0,-1);blob([[-37,-15],[-46,-12+w],[-35,-10]],RED,1.6,636);
     for(const d of[0,1])blob([[24+d*9,-18],[30+d*10,-30-w*(d?-4:4)],[36+d*9,-27],[31+d*8,-15]],RED,1.8,640+d)};
-  // you, seen from behind, with a red scarf
-  const me=t=>{const w=Math.sin(t/110);gx.save();gx.translate(x,NEAR+14);gx.rotate(w*.07+(tx-x)*.004);
-    feet(2,10,w*3);
-    for(const d of[-1,1])blob([[d*18,-38],[d*34,-22+w*d*5],[d*31,-12+w*d*5],[d*19,-18]],INK,2,650+d);
-    oval(0,-24,22,27,INK,2.6,652,12);oval(0,-56,16,15,INK,2.6,653);
-    blob([[-18,-46],[0,-41],[18,-46],[17,-37],[0,-32],[-17,-37]],RED,2,654);blob([[8,-36],[22+w*3,-20],[14+w*3,-16],[3,-34]],RED,1.8,655);gx.restore()};
-  const front=(cx,lean,arm,seed)=>{gx.save();gx.translate(cx,NEAR+14);gx.rotate(lean);feet(2,9);
+  const hole=()=>{oval(0,0,36,13,'#8fb4ff',2.4,710,12);oval(0,2,26,8,'#1b3a8f',0,711);blob([[-36,0],[-48,-6]],null,1.8,712,false);blob([[34,4],[49,8]],null,1.8,713,false)};
+  const bear=(p,t)=>{const w=Math.sin(t/130+p.p);gx.save();gx.scale(p.dir,1);
+    for(const[dx,a] of[[-22,w],[-8,-w],[12,-w],[26,w]])blob([[dx-6,-20],[dx-6+a*3,-1],[dx+7+a*3,0],[dx+6,-20]],'#f1e2bd',2.4,720+dx);
+    blob([[-34,-22],[-28,-46],[-4,-54],[22,-48],[34,-32],[28,-16],[-4,-12],[-28,-14]],'#f1e2bd',2.8,730);
+    oval(22,-56,6,6,'#f1e2bd',2.2,731,8);oval(42,-58,6,6,'#f1e2bd',2.2,732,8);oval(33,-42,17,15,'#f1e2bd',2.8,733);oval(45,-37,9,7,'#f1e2bd',2,734,8);oval(50,-39,4,3,INK,0,735,7);
+    eye(30,-46,3,1,0);eye(40,-47,3,1,0);blob([[25,-52],[33,-49]],null,2,736,false);blob([[37,-50],[45,-55]],null,2,737,false);blob([[-34,-30],[-42,-34]],null,4,738,false);gx.restore()};
+  const fish=t=>{const w=Math.sin(t/90);gx.save();gx.translate(0,-18+Math.sin(t/180)*5);
+    oval(0,0,19,11,'#ff8fc4',2.4,740,12);blob([[-17,0],[-32,-11+w*4],[-28,0],[-32,11+w*4]],'#ff8fc4',2.2,741);eye(9,-2,3.6,1,0);blob([[-4,-7],[0,0],[-4,7]],null,1.6,742,false);
+    blob([[0,-24],[-6,-31],[-3,-35],[0,-31],[3,-35],[6,-31]],RED,1.6,743);gx.restore()};
+  const me=t=>{const w=Math.sin(t/110);gx.save();gx.translate(x,NEAR+16);gx.rotate(w*.07+Math.max(-.35,Math.min(.35,(tx-x)*.008)));
+    feet(2,10,w*3);for(const d of[-1,1])blob([[d*18,-38],[d*34,-22+w*d*5],[d*31,-12+w*d*5],[d*19,-18]],INK,2,650+d);
+    oval(0,-24,22,27,INK,2.6,652,12);oval(0,-56,16,15,INK,2.6,653);blob([[-18,-46],[0,-41],[18,-46],[17,-37],[0,-32],[-17,-37]],RED,2,654);blob([[8,-36],[22+w*3,-20],[14+w*3,-16],[3,-34]],RED,1.8,655);gx.restore()};
+  const front=(cx,lean,arm,seed)=>{gx.save();gx.translate(cx,NEAR+16);gx.rotate(lean);feet(2,9);
     oval(0,-27,21,30,INK,2.6,seed,12);oval(0,-23,14,22,'#fff',1.4,seed+1);oval(0,-55,16,14,INK,2.6,seed+2);
     for(const d of[-1,1]){oval(d*6,-57,5,5.5,'#fff',0,seed+3+d);blob([[d*3,-58],[d*6,-60],[d*9,-58]],null,1.8,seed+8+d,false)}beak(-50,5);
     blob([[arm*14,-38],[arm*36,-32],[arm*34,-22],[arm*16,-24]],INK,2,seed+10);gx.restore()};
   const heart=(hx,hy,k)=>blob([[hx,hy+8*k],[hx-10*k,hy-2*k],[hx-5*k,hy-8*k],[hx,hy-3*k],[hx+5*k,hy-8*k],[hx+10*k,hy-2*k]],RED,2,700);
+  const hurt=(text,color,c)=>{miss++;sfx.down();shake=12;buzz(18);burst(x,NEAR-10,[c,'#fff'],22,4);pop(text,x,196,color);if(miss>=3)end('Brr!')};
+  const meet=p=>{const[px]=at(p.wx,1),near=Math.abs(px-x);
+    if(p.kind==='friend'){if(near<lv(36,29,24)){p.gone=true;pts++;hug=performance.now()+lv(750,600,450);hugX=Math.max(48,Math.min(222,(x+px)/2));tx=hugX;sfx.chime();buzz(14);pop(['hug!','up you go!','saved!','thanks!'][Math.random()*4|0],hugX,170,GRN);burst(hugX,225,[PNK,YEL,RED],14,3)}
+      else{miss++;sfx.soft();shake=6;if(miss>=3)end('Brr!')}}
+    else if(p.kind==='fish'){if(near<32){p.gone=true;sfx.pop();buzz(10);burst(x,NEAR-20,[PNK,'#fff'],14,3);if(miss){miss--;pop('+1 heart',x,190,PNK)}else{pts++;pop('yum!',x,190,PNK)}}}
+    else if(p.kind==='hole'){if(near<lv(22,26,30)){p.gone=true;hurt('splash!',BLU,'#8fb4ff')}}
+    else if(near<lv(30,35,40)){p.gone=true;hurt('grrr!',RED,YEL)}};
   scene=t=>{
     const dt=Math.min(.05,(t-last)/1000);last=t;
     const running=!over&&t>hug;
-    const top=lv(7,6,5.2);if(!over){x+=Math.max(-top,Math.min(top,(tx-x)*.25))}
-    if(running){speed=Math.min(lv(2.6,3.7,4.6),lv(1.35,1.9,2.5)+pts*lv(.05,.08,.1));dist+=speed*dt;
+    if(!over){const top=lv(8,7.4,7);x+=Math.max(-top,Math.min(top,(tx-x)*.28))}
+    if(running){speed=Math.min(lv(2.7,3.6,4.4),lv(1.4,1.9,2.4)+pts*lv(.05,.08,.1));dist+=speed*dt;
       for(const p of list){p.z-=speed*dt;
-        if(!p.done&&p.z<=1.04){p.done=true;const[px]=at(p.wx,1),near=Math.abs(px-x);
-          if(p.hole){if(near<lv(20,24,28)){p.gone=true;miss++;sfx.down();shake=12;buzz(18);burst(px,NEAR+6,[BLU,'#fff','#8fb4ff'],26,4);pop('splash!',px,200,BLU);if(miss>=3)end('Brr!')}}
-          else if(near<lv(34,27,21)){p.gone=true;pts++;hug=t+lv(800,650,500);hugX=Math.max(48,Math.min(202,(x+px)/2));tx=hugX;sfx.chime();buzz(14);pop(['hug!','up you go!','saved!','thanks!'][Math.random()*4|0],hugX,170,GRN);burst(hugX,225,[PNK,YEL,RED],14,3)}
-          else{miss++;sfx.soft();shake=6;if(miss>=3)end('Brr!')}}}
+        if(p.kind==='bear'&&p.z>1.6){p.wx=clamp(p.wx+p.dir*dt*lv(20,34,48));if(p.wx<=LO-MID||p.wx>=HI-MID)p.dir=-p.dir}
+        if(!p.done&&p.z<=1.04){p.done=true;meet(p)}}
       list=list.filter(p=>!p.gone&&p.z>.6);
-      if(!list.length||list[list.length-1].z<lv(4.2,4.9,5.4))spawn()}
-    // sky, ice mountains, snow
-    gx.fillStyle='#cfe3ff';gx.fillRect(0,0,250,HOR);oval(198,48,15,15,YEL,2.2,600);
-    blob([[-5,HOR],[22,62],[40,84],[62,54],[92,HOR]],'#fff',2.2,601);blob([[120,HOR],[160,70],[182,88],[214,64],[255,HOR]],'#fff',2.2,602);
-    gx.fillStyle='#fff';gx.fillRect(0,HOR,250,320-HOR);blob([[0,HOR],[82,HOR+1],[168,HOR-1],[250,HOR]],null,2.4,603,false);
-    for(const d of[-1,1]){blob([[MID+d*16,HOR],[MID+d*76,NEAR*.7],[MID+d*148,320]],null,1.6,604+d,false)}
-    // the ice rushing towards you
-    for(let i=0;i<9;i++){const z=1+((i*.8-dist)%6+6)%6,side=i%2?1:-1;const[sx,sy,k]=at(side*(124+(i%3)*14),z);
-      blob([[sx-20*k,sy],[sx-8*k,sy-22*k],[sx+6*k,sy-14*k],[sx+18*k,sy]],'#cfe3ff',1.8*Math.max(.5,k),610+i);
-      const[mx,my,mk]=at((i*67%140)-70,z);blob([[mx-9*mk,my],[mx+9*mk,my]],null,1.4,660+i,false)}
-    const draw=p=>{const[px,py,k]=at(p.wx,p.z);gx.save();gx.translate(px,py);gx.scale(k*1.35,k*1.35);gx.globalAlpha=Math.min(1,(7-p.z)*1.5);p.hole?hole():fallen(p,t);gx.restore();
-      if(!p.hole&&!p.done&&p.z<3.4&&p.z>1.3)word('help!',px,py-52*k-10,10+6*k,'#fff',Math.sin(t/200)*.08)};
+      const newest=list[list.length-1];if(!newest||newest.z<7-speed*lv(1.3,1,.82))spawn()}
+    gx.fillStyle='#cfe3ff';gx.fillRect(0,0,270,HOR);oval(220,42,15,15,YEL,2.2,600);
+    blob([[-5,HOR],[24,54],[46,76],[70,46],[104,HOR]],'#fff',2.2,601);blob([[140,HOR],[182,62],[204,82],[236,56],[275,HOR]],'#fff',2.2,602);
+    gx.fillStyle='#fff';gx.fillRect(0,HOR,270,320-HOR);blob([[0,HOR],[90,HOR+1],[180,HOR-1],[270,HOR]],null,2.4,603,false);
+    for(const d of[-1,1])blob([[MID+d*82,HOR],[MID+d*112,NEAR*.62],[MID+d*138,250]],null,1.6,604+d,false);
+    for(let i=0;i<10;i++){const z=1+((i*.62-dist)%6+6)%6,s=i%2?1:-1;const[sx,sy,k]=at(s*132,z);
+      blob([[sx-18*k,sy],[sx-7*k,sy-22*k],[sx+6*k,sy-13*k],[sx+17*k,sy]],'#cfe3ff',1.8*Math.max(.5,k),610+i);
+      const[mx,my,mk]=at((i*67%200)-100,z);blob([[mx-9*mk,my],[mx+9*mk,my]],null,1.4,660+i,false)}
+    const draw=p=>{const[px,py,k]=at(p.wx,p.z);gx.save();gx.translate(px,py);gx.scale(k*1.2,k*1.2);gx.globalAlpha=Math.min(1,(7-p.z)*1.6);
+      if(p.kind==='friend')fallen(p,t);else if(p.kind==='hole')hole();else if(p.kind==='bear')bear(p,t);else fish(t);gx.restore();
+      if(p.kind==='friend'&&!p.done&&p.z<3.4&&p.z>1.3)word('help!',px,py-52*k-8,10+6*k,'#fff',Math.sin(t/200)*.08)};
     [...list].sort((a,b)=>b.z-a.z).filter(p=>p.z>=1).forEach(draw);
-    if(t<=hug){const sq=Math.sin(t/90)*.04;front(hugX-19,.14+sq,1,670);front(hugX+19,-.14-sq,-1,690);for(let i=0;i<3;i++){const q=((t/700+i/3)%1);heart(hugX+Math.sin(i*2+t/300)*18,NEAR-66-q*56,1.1-q*.4)}}else me(t);
+    if(t<=hug){const sq=Math.sin(t/90)*.04;front(hugX-19,.14+sq,1,670);front(hugX+19,-.14-sq,-1,690);for(let i=0;i<3;i++){const q=((t/700+i/3)%1);heart(hugX+Math.sin(i*2+t/300)*18,NEAR-64-q*56,1.1-q*.4)}}else me(t);
     [...list].filter(p=>p.z<1).forEach(draw);
     for(let i=0;i<3;i++)heart(18+i*19,18,i<3-miss?.9:.45);
-    for(const f of flakes){f.y+=f.v*(running?1.6:.6);f.x+=Math.sin(t/900+f.y/30)*.3;if(f.y>322){f.y=-3;f.x=Math.random()*250}gx.beginPath();gx.arc(f.x,f.y,f.r,0,7);gx.fillStyle='#fff';gx.fill();gx.lineWidth=.6;gx.strokeStyle='#8fb4ff';gx.stroke()}};
+    for(const f of flakes){f.y+=f.v*(running?1.6:.6);f.x+=Math.sin(t/900+f.y/30)*.3;if(f.y>322){f.y=-3;f.x=Math.random()*270}gx.beginPath();gx.arc(f.x,f.y,f.r,0,7);gx.fillStyle='#fff';gx.fill();gx.lineWidth=.6;gx.strokeStyle='#8fb4ff';gx.stroke()}};
 }
 const games={'Penguins':penguins,'Croc run':crocrun,'Bubbles':bubbles,'Boom box':boombox,'Snake':snake,'Blocks':blocks,'Egg catch':eggs,'Bricks':bricks};
-function play(n){stopGame();game=n;over=false;pts=0;bits=[];pops=[];shake=0;scene=()=>{};$$('#picker button').forEach(b=>b.classList.toggle('on',b.textContent===n));board(n==='Penguins'?250:200);$('#levels').hidden=n==='Bubbles'||n==='Boom box';$$('#levels button').forEach((b,i)=>b.classList.toggle('on',i===level));games[n]();if(!raf)frame();
+function play(n){stopGame();game=n;over=false;pts=0;bits=[];pops=[];shake=0;scene=()=>{};$$('#picker button').forEach(b=>b.classList.toggle('on',b.textContent===n));board(n==='Penguins'?270:200);$('#games').classList.toggle('wide',n==='Penguins');$('#levels').hidden=n==='Bubbles'||n==='Boom box';$$('#levels button').forEach((b,i)=>b.classList.toggle('on',i===level));games[n]();if(!raf)frame();
   requestAnimationFrame(()=>{const p=$('#picker'),c=p.querySelector('.on');if(c)p.scrollTo({left:c.offsetLeft-(p.clientWidth-c.offsetWidth)/2,behavior:'smooth'})})}
 $$('#levels button').forEach((b,i)=>b.onclick=()=>{level=i;store.set('level',i);sfx.tick();play(game)});
 for(const n in games){const b=document.createElement('button');b.textContent=n;b.onclick=()=>play(n);$('#picker').append(b)}
