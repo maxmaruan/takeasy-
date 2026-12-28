@@ -568,6 +568,13 @@ h2{font-size:36px;line-height:1}
 #app #intro>.btn,#app #how>.btn{margin-inline:4px}
 #app #timer .sp{display:none}#app #timer .wheelbox{margin:auto 0}
 @media (max-height:640px){#app #timer h1{font-size:40px}#app #timer .wheelbox{height:180px}#app #timer #wheel{padding:60px 0}#app #timer .band{top:58px}#app #timer .wheelbox:after{top:75px}}
+#rdone{display:none}
+#rand.done10 .artbox,#rand.done10 #fact,#rand.done10 #count,#rand.done10 .sub{display:none}
+#rand.done10 #rdone{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:0 6px}
+#rdone svg{width:min(230px,62%);height:auto;flex:none}
+#rdone h3{font:900 min(52px,13vw)/1 'Londrina Solid',cursive}
+#rdone p{font:400 19px/1.8 'Rock Salt',cursive;max-width:320px}
+@media (max-height:640px){#rdone svg{width:140px}#rdone p{font-size:15px}}
 </style>
 </head>
 <body>
@@ -664,6 +671,7 @@ h2{font-size:36px;line-height:1}
   <header class="top"><button class="back" data-go="play">← Back</button><h2>Random shit</h2><p class="sub">Useless. You're welcome. <b id="fcount"></b></p></header>
   <div class="artbox"><svg id="wombat" viewBox="0 0 260 170" aria-hidden="true"></svg></div>
   <div id="fact"></div>
+  <div id="rdone"><svg viewBox="0 0 260 170" aria-hidden="true"></svg><h3>That's your 10.</h3><p>Your brain has had enough useless knowledge for one session. Fresh ones next time.</p></div>
   <button class="btn a" id="again">One more</button>
 </section>
 
@@ -785,8 +793,8 @@ const FACTS=['Wombats poop in cubes.', 'An octopus has three hearts.', 'Some tur
 let nth=0;
 function deal10(){let seen=store.get('seen',[]).filter(i=>i<FACTS.length),fresh=FACTS.map((_,i)=>i).filter(i=>!seen.includes(i));
   if(fresh.length<10){seen=[];fresh=FACTS.map((_,i)=>i)}deck=fresh.sort(()=>Math.random()-.5).slice(0,10);store.set('seen',[...seen,...deck]);nth=0}
-function count(){$('#fcount').textContent=`${nth} of 10`;$('#again').textContent=nth<10?'One more':"That's your 10"}
-function fact(){if(!deck.length){if(nth>=10)return go('play');deal10()}nth=Math.min(10,nth+1);count();const n=deck.pop(),c=$('#fact'),art=$('#wombat');c.textContent=FACTS[n];art.innerHTML=ART[n];
+function count(){$('#fcount').textContent=`${nth} of 10`;$('#again').textContent=nth<10?'One more':'Done'}
+function fact(){if(!deck.length){if(nth>=10){const r=$('#rand');if(r.classList.contains('done10'))return go('play');r.classList.add('done10');$('#rdone svg').innerHTML=ART[0];$('#again').textContent='Back to Playground';sfx.chime();return}deal10()}nth=Math.min(10,nth+1);count();const n=deck.pop(),c=$('#fact'),art=$('#wombat');c.textContent=FACTS[n];art.innerHTML=ART[n];
   art.animate([{scale:.7,rotate:'6deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.2,1.6,.4,1)'});c.animate([{scale:.6,rotate:'-8deg',opacity:0},{scale:1,rotate:'-1.5deg',opacity:1}],{duration:320,easing:'cubic-bezier(.2,1.6,.4,1)',fill:'forwards'});sfx.pop()}
 $('#again').onclick=fact;document.addEventListener('click',e=>{if(e.target.closest('[data-go="rand"]')&&!nth)fact()});
 /* one breath together: in for 5, out for 10, three times */
