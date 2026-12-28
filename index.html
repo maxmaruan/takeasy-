@@ -553,12 +553,13 @@ h2{font-size:36px;line-height:1}
 #mood{overflow:hidden;gap:8px}
 #mood h2,#mood .sub{margin:0;flex:none}
 #mc{flex:1;min-height:0;width:100%;cursor:ns-resize}
-#mshots{display:flex;gap:6px;flex:none;height:58px}#mshots[hidden]{display:none}
-#mshots button{width:calc((100% - 36px)/7);background:#fff8e8 center/cover;border:2px solid #1d1712;border-radius:9px;padding:0;cursor:pointer}
-#mshots button.on{border-width:4px;translate:0 -3px}
+#mshots{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;padding-bottom:3px}#mshots[hidden],#mc[hidden]{display:none}
+#mshots button{background:#fff8e8 center/cover;border:3px solid #1d1712;border-radius:14px;padding:0;cursor:pointer;min-height:0;box-shadow:3px 3px 0 #1d1712}
+#mshots button:first-child{grid-column:1/-1}
 #mbar{display:flex;gap:10px;flex:none}#mbar .btn{flex:1;font-size:22px;padding:11px 6px;white-space:nowrap}#mbar .btn[hidden]{display:none}
 #mc,#mbar{touch-action:none}
 #menu{gap:0;padding:30px 24px calc(18px + env(safe-area-inset-bottom,0px))}#menu a{font-size:min(56px,14vw,8.6dvh);line-height:1.08;-webkit-text-stroke:1.2px currentColor}#menu .moodrow{margin-top:min(34px,4.6dvh)}#menu #pick{margin:min(36px,4.8dvh) 0 4px}#menu #themes{margin:0}
+#mbar[hidden],#mbar .btn[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -673,7 +674,7 @@ h2{font-size:36px;line-height:1}
   <p class="sub" id="msub">Drag the colour up. No right answer.</p>
   <canvas id="mc" aria-label="Drag up or down to set how much" tabindex="0"></canvas>
   <div id="mshots" hidden></div>
-  <div id="mbar"><button class="btn" id="mnext">Next</button><button class="btn" id="mmix" hidden>Mix</button><button class="btn" id="msave" hidden>Save</button></div>
+  <div id="mbar"><button class="btn" id="mnext">Next</button><button class="btn" id="msave" hidden>Save</button></div>
 </section>
 
 <section class="s" id="account">
@@ -848,30 +849,28 @@ $('#wipe').onclick=()=>{undos.push(px.getImageData(0,0,pad.width,pad.height));px
 /* mood check: pull each colour as high as it feels, then mix pictures out of your own palette */
 const MOODS=[['Overwhelmed','#e8202a','#ffc52e'],['Stuck','#5b4bd6','#8fb4ff'],['Restless','#ff2e88','#ffb02e'],['Flat','#6f7f86','#cfd6c8'],['Hopeful','#12955a','#d4f25a']];
 const KINDS=['hills','cubist','circles','squares','drips','dream','stars'];
-const mc=$('#mc');let mx=mc.getContext('2d'),step=0,levels=[],shots=[],shot=null,queue9=[],mraf=0,held=false;
+const mc=$('#mc');let mx=mc.getContext('2d'),step=0,levels=[],shots=[],shot=null,mraf=0,held=false,one=false;
 const amount=v=>v<.08?'not today':v<.35?'a little':v<.65?'quite a bit':v<.9?'a lot':'all of me';
 const picked=()=>MOODS.map((m,i)=>({name:m[0],a:m[1],b:m[2],v:levels[i]||0,i})).filter(m=>m.v>=.08).sort((p,q)=>q.v-p.v);
-function moodStart(){step=0;levels=MOODS.map(()=>0);shots=[];shot=null;queue9=[];$('#mshots').textContent='';moodUI();cancelAnimationFrame(mraf);mraf=requestAnimationFrame(moodFrame)}
+function moodStart(){if(!shots.length){step=0;levels=MOODS.map(()=>0);shot=null;$('#mshots').textContent=''}one=false;moodUI();if(shots.length)thumbs();cancelAnimationFrame(mraf);mraf=requestAnimationFrame(moodFrame)}
 function moodUI(){const done=step>=MOODS.length;
   $('#mh').textContent=done?'Your weather today':MOODS[step][0]+'?';
-  $('#msub').textContent=done?'Not a score. Mix until one feels like you.':`Drag the colour up. ${step+1} of ${MOODS.length}`;
-  $('#mshots').hidden=$('#mmix').hidden=!done;$('#msave').hidden=!(done&&dl);$('#mnext').textContent=done?'Start over':step===MOODS.length-1?'Make my picture':'Next'}
+  $('#msub').textContent=done?'Your mood, painted the way famous artists might see it. Tap one you like.':`Drag the colour up. ${step+1} of ${MOODS.length}`;
+  const grid=done&&!one;mc.hidden=grid;$('#mshots').hidden=!grid;$('#msub').hidden=done&&one;
+  $('#mbar').hidden=grid;$('#msave').hidden=!(done&&one&&dl);$('#mnext').hidden=false;$('#mnext').textContent=done?'All pictures':step===MOODS.length-1?'Show my mood':'Next'}
 function setLevel(e){const r=mc.getBoundingClientRect(),v=Math.max(0,Math.min(1,1-(e.clientY-r.top-20)/(r.height-40)));
   if(Math.floor(v*10)!==Math.floor(levels[step]*10)){buzz(8);sfx.tick()}levels[step]=v}
 mc.onpointerdown=e=>{if(step>=MOODS.length)return;held=true;mc.setPointerCapture(e.pointerId);setLevel(e)};
 mc.onpointermove=e=>{if(held)setLevel(e)};
 mc.onpointerup=mc.onpointercancel=()=>held=false;
 mc.onkeydown=e=>{const d={ArrowUp:.1,ArrowDown:-.1}[e.key];if(d&&step<MOODS.length){e.preventDefault();levels[step]=Math.max(0,Math.min(1,levels[step]+d))}};
-$('#mnext').onclick=()=>{if(step>=MOODS.length)return moodStart();step++;sfx.pop();moodUI();if(step>=MOODS.length)requestAnimationFrame(()=>remix())};
-$('#mmix').onclick=()=>{sfx.pop();buzz(12);remix()};
+$('#mnext').onclick=()=>{sfx.pop();if(step>=MOODS.length){one=false;return moodUI()}step++;moodUI();if(step>=MOODS.length){shots=KINDS.map(kind=>({kind,seed:Math.random()*1e9|0}));shot=shots[0];thumbs()}};
 $('#msave').onclick=()=>mc.toBlob(b=>dl.save({filename:`takeasy-mood-${Date.now()}.png`,data:b}).then(()=>$('#msub').textContent='Saved.').catch(()=>$('#msub').textContent="That didn't save."),'image/png');
-function remix(){
-  if(!queue9.length)queue9=shots.length?[...KINDS].sort(()=>Math.random()-.5):['stars','dream','drips','squares','circles','cubist','hills'];
-  shot={kind:queue9.pop(),seed:Math.random()*1e9|0};shots.push(shot);if(shots.length>7)shots.shift();thumbs()}
 function thumbs(){const box=$('#mshots');box.textContent='';
-  requestAnimationFrame(()=>shots.forEach((s,i)=>{const b=document.createElement('button');b.ariaLabel='Picture '+(i+1);b.classList.toggle('on',s===shot);
-    if(!s.thumb){const c=document.createElement('canvas'),main=mx,w=mc.clientWidth,h=mc.clientHeight;c.width=w/3;c.height=h/3;mx=c.getContext('2d');mx.scale(1/3,1/3);picture(s,w,h);mx=main;s.thumb=c.toDataURL()}
-    b.style.backgroundImage=`url(${s.thumb})`;b.onclick=()=>{shot=s;sfx.tick();thumbs()};box.append(b)}))}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>shots.forEach(p=>{const t=document.createElement('button');t.ariaLabel='Open '+p.kind;box.append(t);p.btn=t})));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>shots.forEach(p=>{const t=p.btn;if(!t?.clientWidth)return;
+    const c=document.createElement('canvas'),main=mx,d=devicePixelRatio||1,w=t.clientWidth,h=t.clientHeight,k=260/h;c.width=w*d;c.height=h*d;mx=c.getContext('2d');mx.scale(d/k,d/k);picture({...p,bare:true},w*k,h*k);mx=main;
+    t.style.backgroundImage=`url(${c.toDataURL()})`;t.onclick=()=>{shot=p;one=true;sfx.pop();moodUI()}}))))}
 const F9=n=>`900 ${n}px 'Londrina Solid',cursive`,RS=n=>`${n}px 'Rock Salt',cursive`;
 function wobble(cx,cy,r,t,seed,amp=.05){mx.beginPath();for(let i=0;i<=60;i++){const a=i/60*6.2832,k=1+Math.sin(a*3+t+seed)*amp+Math.sin(a*5-t*.7+seed*2)*amp*.6;mx[i?'lineTo':'moveTo'](cx+Math.cos(a)*r*k,cy+Math.sin(a)*r*k)}mx.closePath()}
 const stroke9=(w=3)=>{mx.lineWidth=w;mx.strokeStyle='#1d1712';mx.lineJoin=mx.lineCap='round';mx.stroke()};
@@ -897,7 +896,7 @@ function caption(list,w,h){
   mx.fillStyle='#fff8e8';mx.fillRect(0,h-64,w,64);mx.beginPath();mx.moveTo(0,h-64);mx.lineTo(w,h-64);stroke9();
   mx.textAlign='center';mx.textBaseline='middle';mx.fillStyle='#1d1712';mx.font=F9(Math.min(27,w/13));mx.fillText(line,w/2,h-42,w-24);mx.font=RS(11);mx.fillText('takeasy  ·  '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long'}),w/2,h-17)}
 function picture(s,w,h){
-  const list=picked(),H=h-64;let n=s.seed;
+  const list=picked(),H=s.bare?h:h-64;let n=s.seed;
   const rnd=()=>{n=(n+0x6D2B79F5)|0;let q=Math.imul(n^n>>>15,1|n);q=(q+Math.imul(q^q>>>7,61|q))^q;return((q^q>>>14)>>>0)/4294967296};
   const pal=list.length?list:[{a:'#cfd6c8',b:'#fff8e8',v:.5},{a:'#8fb4ff',b:'#dce8ff',v:.3}];
   const total=pal.reduce((t,m)=>t+m.v,0);
@@ -1051,9 +1050,9 @@ function picture(s,w,h){
     for(let i=0;i<pick([2,4,6]);i++){const [x,y]=spot(),[x2,y2]=spot();C([x,y],spot(),spot(),[x2,y2],some(.2)?4:1.8);dot(x,y,R(4,10));dot(x2,y2,R(3,8),some(.4)?'#e8202a':'#1d1712')}
     for(let i=0;i<pick([2,5,8]);i++){const [x,y]=spot(),r=R(6,20),a0=rnd();for(let k=0;k<4;k++){const a=a0+k*.785;L([[x-Math.cos(a)*r,y-Math.sin(a)*r],[x+Math.cos(a)*r,y+Math.sin(a)*r]],2)}}}
   const NAMES={hills:'Takeasy hills',cubist:'Picasso style',circles:'Kandinsky style',squares:'Klee style',drips:'Pollock style',dream:'Dalí style',stars:'Miró style'},label=NAMES[s.kind];
-  mx.font=F9(19);mx.textAlign='left';mx.textBaseline='middle';const tw=mx.measureText(label).width+24;
-  mx.beginPath();mx.roundRect(10,10,tw,32,16);mx.fillStyle='#fff8e8';mx.fill();stroke9(2.5);mx.fillStyle='#1d1712';mx.fillText(label,22,27);
-  caption(list,w,h);mx.restore()}
+  const fs=s.bare?32:19;mx.font=F9(fs);mx.textAlign='left';mx.textBaseline='middle';const tw=mx.measureText(label).width+fs*1.2;
+  mx.beginPath();mx.roundRect(10,10,tw,fs*1.7,fs*.85);mx.fillStyle='#fff8e8';mx.fill();stroke9(s.bare?4:2.5);mx.fillStyle='#1d1712';mx.fillText(label,10+fs*.6,10+fs*.9);
+  if(!s.bare)caption(list,w,h);mx.restore()}
 
 /* messy piles */
 const loose=a=>a.map(f=>typeof f==='string'?{src:f,x:Math.random(),y:Math.random(),r:Math.random()*30-15}:f);
