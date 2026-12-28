@@ -1461,22 +1461,28 @@ function boombox(){
 }
 /* bubbles: nothing to win, just pop them */
 function bubbles(){
-  pads([],'Pop them. Some have a surprise inside.');
+  pads([],'Pop them. Catch the magic one.');
   const tints=['#8fb4ff','#ff8fc4','#9fe0c0','#ffd76a','#cba6ff'];
-  const make=(y)=>({x:24+Math.random()*152,y:y??345,r:13+Math.random()*17,v:.25+Math.random()*.45,p:Math.random()*7,c:tints[Math.random()*tints.length|0],mood:Math.random()*3|0});
-  let list=Array.from({length:11},()=>make(40+Math.random()*270)),next=0,note=null,hearts=[],since=0,bag=[];
+  const make=(y)=>({magic:false,x:24+Math.random()*152,y:y??345,r:13+Math.random()*17,v:.25+Math.random()*.45,p:Math.random()*7,c:tints[Math.random()*tints.length|0],mood:Math.random()*3|0});
+  let list=Array.from({length:11},()=>make(40+Math.random()*270)),next=0,note=null,hearts=[],bag=[],until=16+(Math.random()*8|0),turn=0;
+  const born=()=>{const b=make();if(--until<=0&&!list.some(q=>q.magic)){until=26+(Math.random()*18|0);Object.assign(b,{magic:true,r:25,v:.34})}return b};
   const NOTES=['you are lovely','you are awesome','you are sexy','awesome!','proud of you','you did enough','main character','hot stuff','10 out of 10','you are a gem','nice face','legend','you are not too much','soft and brilliant','the world likes you','cutie'];
   const heart=(x,y,k,c)=>blob([[x,y+8*k],[x-10*k,y-2*k],[x-5*k,y-8*k],[x,y-3*k],[x+5*k,y-8*k],[x+10*k,y-2*k]],c,1.8,750);
-  const surprise=b=>{since++;const r=Math.random();
-    if(since>=5||(since>=2&&r<.22)){since=0;if(!bag.length)bag=[...NOTES].sort(()=>Math.random()-.5);note={text:bag.pop(),at:performance.now(),c:[RED,PNK,BLU,GRN][Math.random()*4|0]};sfx.chime();buzz(14);burst(b.x,b.y,[YEL,PNK,'#fff'],18,3)}
-    else if(r>.84){for(let i=0;i<12;i++)hearts.push({x:b.x+Math.random()*60-30,y:b.y+Math.random()*24-12,v:.6+Math.random()*1.3,k:.6+Math.random()*.9,c:Math.random()<.6?RED:PNK,l:1,p:Math.random()*6});sfx.chime()}};
+  const surprise=b=>{if(!b.magic)return;buzz(14);sfx.chime();burst(b.x,b.y,[YEL,PNK,BLU,'#fff'],30,3.6);
+    if(turn++%3===2){for(let i=0;i<22;i++)hearts.push({x:b.x+Math.random()*90-45,y:b.y+Math.random()*30-15,v:.6+Math.random()*1.4,k:.6+Math.random(),c:Math.random()<.6?RED:PNK,l:1,p:Math.random()*6})}
+    else{if(!bag.length)bag=[...NOTES].sort(()=>Math.random()-.5);note={text:bag.pop(),at:performance.now(),c:[RED,PNK,BLU,GRN][Math.random()*4|0]}}};
   gc.onpointerdown=e=>{const r=gc.getBoundingClientRect(),k=Math.min(r.width/200,r.height/320),x=(e.clientX-r.left-(r.width-200*k)/2)/k,y=(e.clientY-r.top-(r.height-320*k)/2)/k;
     for(let i=list.length-1;i>=0;i--){const b=list[i];if(Math.hypot(b.x-x,b.y-y)<b.r+4){list.splice(i,1);pts++;burst(b.x,b.y,[b.c,'#fff'],9,1.8);sfx.bubble();buzz(8);surprise(b);break}}};
   scene=t=>{
-    const fast=1+Math.min(2.6,pts/22);if(t>next&&list.length<13){list.push(make());next=t+650/fast}
-    for(const b of list){b.y-=b.v*fast;const x=b.x+Math.sin(t/900+b.p)*5;if(b.y<-30)Object.assign(b,make());
+    const fast=1+Math.min(2.6,pts/22);if(t>next&&list.length<13){list.push(born());next=t+650/fast}
+    for(const b of list){b.y-=b.v*fast;const x=b.x+Math.sin(t/900+b.p)*5;if(b.y<-30)Object.assign(b,born());
       gx.globalAlpha=.75;gx.beginPath();gx.arc(x,b.y,b.r,0,7);gx.fillStyle=b.c;gx.fill();gx.globalAlpha=1;gx.lineWidth=1.6;gx.strokeStyle=INK;gx.stroke();
       gx.beginPath();gx.arc(x,b.y,b.r*.7,3.5,4.6);gx.lineWidth=2.4;gx.strokeStyle='#fff';gx.lineCap='round';gx.stroke();
+      if(b.magic){const hue=['#ff8fc4','#ffc52e','#c8f06a','#8fb4ff','#cba6ff'];
+        gx.beginPath();gx.arc(x,b.y,b.r+5+Math.sin(t/140)*2,0,7);gx.lineWidth=3;gx.strokeStyle='#ffc52e';gx.setLineDash([3,6]);gx.lineDashOffset=-t/40;gx.stroke();gx.setLineDash([]);
+        hue.forEach((c,i)=>{gx.beginPath();gx.moveTo(x,b.y);gx.arc(x,b.y,b.r-1.5,t/700+i*1.257,t/700+(i+1)*1.257);gx.closePath();gx.fillStyle=c;gx.fill()});
+        gx.beginPath();gx.arc(x,b.y,b.r*.62,0,7);gx.fillStyle='#ffffffcc';gx.fill();
+        for(let i=0;i<4;i++){const a=t/500+i*1.571,sx=x+Math.cos(a)*(b.r+11),sy=b.y+Math.sin(a)*(b.r+11),k=3+Math.sin(t/110+i*2)*2;blob([[sx,sy-k*1.6],[sx+k*.45,sy-k*.45],[sx+k*1.6,sy],[sx+k*.45,sy+k*.45],[sx,sy+k*1.6],[sx-k*.45,sy+k*.45],[sx-k*1.6,sy],[sx-k*.45,sy-k*.45]],'#fff3bf',1.2,770+i)}}
       const q=b.r/9;gx.strokeStyle=INK;gx.fillStyle=INK;gx.lineWidth=1.3;
       for(const side of[-1,1]){gx.beginPath();if(b.mood===1){gx.arc(x+side*3*q,b.y-q,1.6*q,.3,2.8);gx.stroke()}else{gx.arc(x+side*3*q,b.y-q,.9*q,0,7);gx.fill()}}
       gx.beginPath();if(b.mood===2)gx.arc(x,b.y+2.6*q,1.3*q,0,7);else gx.arc(x,b.y+1.4*q,2.2*q,.4,2.7);gx.stroke()}
