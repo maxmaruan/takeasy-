@@ -1303,7 +1303,7 @@ queue=[...nasty];show();
 $('#bf').onsubmit=e=>{e.preventDefault();const v=$('#bt').value.trim();if(v){queue.unshift(v);show()}$('#bt').value=''};
 
 /* games: hand-drawn, 200x320 board drawn at 3x. Pad buttons are 0 1 2 3 */
-const gc=$('#game'),gx=gc.getContext('2d');let timer=null,key=()=>{},game='Snake',over=false;
+const gc=$('#game'),gx=gc.getContext('2d');let timer=null,key=()=>{},game='Penguins',over=false;
 gc.width=600;gc.height=960;
 const INK='#1d1712',PAPER='#fffdf6',RED='#ff5b2e',YEL='#ffc52e',BLU='#2f5cff',GRN='#37b36b',PNK='#ff8fc4';
 let pts=0,scene=()=>{},bits=[],pops=[],shake=0,endMsg='',raf=0;
@@ -1501,7 +1501,65 @@ function crocrun(){
     for(let i=0;i<7;i++){const px=((i*33-f*speed)%220+220)%220-10;blob([[px,FLOOR+12+(i%3)*9],[px+9,FLOOR+12+(i%3)*9]],null,1.6,330+i,false)}
     things.forEach(o=>draw[o.k](o));croc(t)};
 }
-const games={'Croc run':crocrun,'Bubbles':bubbles,'Boom box':boombox,'Snake':snake,'Blocks':blocks,'Egg catch':eggs,'Bricks':bricks};
+/* penguin rescue: slide across the ice and put fallen friends back on their feet */
+function penguins(){
+  pads([],'Drag to slide. Pick your friends up.');
+  const HOR=104,NEAR=270;let x=100,tx=100,list=[],speed=1.35,miss=0,hug=0,hugX=100,last=performance.now(),dist=0;
+  const flakes=Array.from({length:34},()=>({x:Math.random()*200,y:Math.random()*320,r:.8+Math.random()*1.8,v:.3+Math.random()*.7}));
+  const at=(wx,z)=>[100+wx/z,HOR+(NEAR-HOR)/z,1/z];
+  const spawn=()=>list.push({wx:Math.random()*130-65,z:7,p:Math.random()*9,done:false});spawn();
+  const slide=e=>{const r=gc.getBoundingClientRect();tx=Math.max(26,Math.min(174,(e.clientX-r.left)/r.width*200))};
+  gc.onpointerdown=e=>{gc.setPointerCapture(e.pointerId);slide(e)};gc.onpointermove=slide;
+  key=k=>{if(k<2)tx=Math.max(26,Math.min(174,tx+(k?36:-36)))};
+  const beak=(y,w)=>blob([[-w,y],[0,y-3],[w,y],[0,y+w*.9]],RED,1.6,611);
+  const feet=(y,dx,a=0)=>{for(const d of[-1,1])blob([[d*dx-7,y+a*d],[d*dx,y-5+a*d],[d*dx+7,y+a*d],[d*dx,y+3+a*d]],RED,1.8,620+d)};
+  // lying on its back, flapping
+  const fallen=(p,t)=>{const w=Math.sin(t/120+p.p);
+    blob([[18,-14],[30,-30+w*5],[40,-20+w*4],[26,-6]],INK,1.8,630);
+    oval(0,-13,30,15,INK,2.4,631,12);oval(3,-17,21,9,'#fff',1.4,632);
+    blob([[-8,-24],[2,-38-w*6],[10,-25]],INK,1.8,633);
+    oval(-31,-18,13,12,INK,2.4,634);oval(-33,-20,8,7,'#fff',1.2,635);eye(-36,-22,3,0,-1);eye(-28,-23,3,0,-1);blob([[-37,-15],[-46,-12+w],[-35,-10]],RED,1.6,636);
+    for(const d of[0,1])blob([[24+d*9,-18],[30+d*10,-30-w*(d?-4:4)],[36+d*9,-27],[31+d*8,-15]],RED,1.8,640+d)};
+  // you, seen from behind, with a red scarf
+  const me=t=>{const w=Math.sin(t/110);gx.save();gx.translate(x,NEAR+14);gx.rotate(w*.07+(tx-x)*.004);
+    feet(2,10,w*3);
+    for(const d of[-1,1])blob([[d*18,-38],[d*34,-22+w*d*5],[d*31,-12+w*d*5],[d*19,-18]],INK,2,650+d);
+    oval(0,-24,22,27,INK,2.6,652,12);oval(0,-56,16,15,INK,2.6,653);
+    blob([[-18,-46],[0,-41],[18,-46],[17,-37],[0,-32],[-17,-37]],RED,2,654);blob([[8,-36],[22+w*3,-20],[14+w*3,-16],[3,-34]],RED,1.8,655);gx.restore()};
+  const front=(cx,lean,arm,seed)=>{gx.save();gx.translate(cx,NEAR+14);gx.rotate(lean);feet(2,9);
+    oval(0,-27,21,30,INK,2.6,seed,12);oval(0,-23,14,22,'#fff',1.4,seed+1);oval(0,-55,16,14,INK,2.6,seed+2);
+    for(const d of[-1,1]){oval(d*6,-57,5,5.5,'#fff',0,seed+3+d);blob([[d*3,-58],[d*6,-60],[d*9,-58]],null,1.8,seed+8+d,false)}beak(-50,5);
+    blob([[arm*14,-38],[arm*36,-32],[arm*34,-22],[arm*16,-24]],INK,2,seed+10);gx.restore()};
+  const heart=(hx,hy,k)=>blob([[hx,hy+8*k],[hx-10*k,hy-2*k],[hx-5*k,hy-8*k],[hx,hy-3*k],[hx+5*k,hy-8*k],[hx+10*k,hy-2*k]],RED,2,700);
+  scene=t=>{
+    const dt=Math.min(.05,(t-last)/1000);last=t;
+    const running=!over&&t>hug;
+    if(!over){x+=(tx-x)*.22}
+    if(running){speed=Math.min(3.1,1.35+pts*.07);dist+=speed*dt;
+      for(const p of list){p.z-=speed*dt;
+        if(!p.done&&p.z<=1.04){p.done=true;const[px]=at(p.wx,1);
+          if(Math.abs(px-x)<34){p.gone=true;pts++;hug=t+950;hugX=Math.max(48,Math.min(152,(x+px)/2));tx=hugX;sfx.chime();buzz(14);pop(['hug!','up you go!','saved!','thanks!'][Math.random()*4|0],hugX,170,GRN);burst(hugX,225,[PNK,YEL,RED],14,3)}
+          else{miss++;sfx.soft();shake=6;if(miss>=3)end('Brr!')}}}
+      list=list.filter(p=>!p.gone&&p.z>.6);
+      if(!list.length||list[list.length-1].z<4.4)spawn()}
+    // sky, ice mountains, snow
+    gx.fillStyle='#cfe3ff';gx.fillRect(0,0,200,HOR);oval(158,48,15,15,YEL,2.2,600);
+    blob([[-5,HOR],[22,62],[40,84],[62,54],[92,HOR]],'#fff',2.2,601);blob([[104,HOR],[134,70],[150,86],[172,66],[205,HOR]],'#fff',2.2,602);
+    gx.fillStyle='#fff';gx.fillRect(0,HOR,200,320-HOR);blob([[0,HOR],[66,HOR+1],[134,HOR-1],[200,HOR]],null,2.4,603,false);
+    for(const d of[-1,1]){blob([[100+d*12,HOR],[100+d*60,NEAR*.7],[100+d*118,320]],null,1.6,604+d,false)}
+    // the ice rushing towards you
+    for(let i=0;i<9;i++){const z=1+((i*.8-dist)%6+6)%6,side=i%2?1:-1;const[sx,sy,k]=at(side*(96+(i%3)*14),z);
+      blob([[sx-20*k,sy],[sx-8*k,sy-22*k],[sx+6*k,sy-14*k],[sx+18*k,sy]],'#cfe3ff',1.8*Math.max(.5,k),610+i);
+      const[mx,my,mk]=at((i*47%90)-45,z);blob([[mx-9*mk,my],[mx+9*mk,my]],null,1.4,660+i,false)}
+    const draw=p=>{const[px,py,k]=at(p.wx,p.z);gx.save();gx.translate(px,py);gx.scale(k*1.35,k*1.35);gx.globalAlpha=Math.min(1,(7-p.z)*1.5);fallen(p,t);gx.restore();
+      if(!p.done&&p.z<3.4&&p.z>1.3)word('help!',px,py-52*k-10,10+6*k,'#fff',Math.sin(t/200)*.08)};
+    [...list].sort((a,b)=>b.z-a.z).filter(p=>p.z>=1).forEach(draw);
+    if(t<=hug){const sq=Math.sin(t/90)*.04;front(hugX-19,.14+sq,1,670);front(hugX+19,-.14-sq,-1,690);for(let i=0;i<3;i++){const q=((t/700+i/3)%1);heart(hugX+Math.sin(i*2+t/300)*18,NEAR-66-q*56,1.1-q*.4)}}else me(t);
+    [...list].filter(p=>p.z<1).forEach(draw);
+    for(let i=0;i<3;i++)heart(18+i*19,18,i<3-miss?.9:.45);
+    for(const f of flakes){f.y+=f.v*(running?1.6:.6);f.x+=Math.sin(t/900+f.y/30)*.3;if(f.y>322){f.y=-3;f.x=Math.random()*200}gx.beginPath();gx.arc(f.x,f.y,f.r,0,7);gx.fillStyle='#fff';gx.fill();gx.lineWidth=.6;gx.strokeStyle='#8fb4ff';gx.stroke()}};
+}
+const games={'Penguins':penguins,'Croc run':crocrun,'Bubbles':bubbles,'Boom box':boombox,'Snake':snake,'Blocks':blocks,'Egg catch':eggs,'Bricks':bricks};
 function play(n){stopGame();game=n;over=false;pts=0;bits=[];pops=[];shake=0;scene=()=>{};$$('#picker button').forEach(b=>b.classList.toggle('on',b.textContent===n));games[n]();if(!raf)frame();
   requestAnimationFrame(()=>{const p=$('#picker'),c=p.querySelector('.on');if(c)p.scrollTo({left:c.offsetLeft-(p.clientWidth-c.offsetWidth)/2,behavior:'smooth'})})}
 for(const n in games){const b=document.createElement('button');b.textContent=n;b.onclick=()=>play(n);$('#picker').append(b)}
